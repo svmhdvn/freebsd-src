@@ -55,7 +55,8 @@ static void
 support_sysctlset(const char *name, int32_t val)
 {
 
-	ATF_REQUIRE(sysctlbyname(name, NULL, NULL, &val, sizeof(val)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname(name, NULL, NULL, &val, sizeof(val)));
 }
 
 static timer_t
@@ -78,10 +79,10 @@ support_create_timer(uint64_t sec, long int nsec, bool repeat,
 		sa.sa_handler = dummy_sig_handler;
 		sigemptyset (&sa.sa_mask);
 		sa.sa_flags = 0;
-		ATF_REQUIRE(sigaction(SIGALRM, &sa, NULL) == 0);
+		ATF_REQUIRE_INTEQ(0, sigaction(SIGALRM, &sa, NULL));
 	}
-	ATF_REQUIRE(timer_create(CLOCK_REALTIME, &ev, &timerid) == 0);
-	ATF_REQUIRE(timer_settime(timerid, 0, &its, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, timer_create(CLOCK_REALTIME, &ev, &timerid));
+	ATF_REQUIRE_INTEQ(0, timer_settime(timerid, 0, &its, NULL));
 	return (timerid);
 }
 
@@ -89,7 +90,7 @@ static void
 support_delete_timer(timer_t timer)
 {
 
-	ATF_REQUIRE(timer_delete(timer) == 0);
+	ATF_REQUIRE_INTEQ(0, timer_delete(timer));
 	support_signal(SIGALRM, SIG_DFL);
 }
 
@@ -123,7 +124,7 @@ test_sigtimedwait_timeout_eagain(time_t sec, bool zero_tmo)
 	sigset_t ss;
 	int rv;
 
-	ATF_REQUIRE(clock_gettime(CLOCK_REALTIME, &ts) == 0);
+	ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_REALTIME, &ts));
 
 	timeout = make_timespec(sec, zero_tmo ? 0 : TIMESPEC_HZ/2);
 	timespecadd(&ts, &timeout, &ts);
@@ -137,7 +138,7 @@ test_sigtimedwait_timeout_eagain(time_t sec, bool zero_tmo)
 	    "sigtimedwait() should fail with EAGAIN: rv %d, errno %d",
 	    rv, errno);
 	/* now >= ts */
-	ATF_REQUIRE(clock_gettime(CLOCK_REALTIME, &now) == 0);
+	ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_REALTIME, &now));
 	ATF_REQUIRE_MSG(timespeccmp(&now, &ts, >=) == true,
 	    "timespeccmp: now { %jd.%ld } < ts { %jd.%ld }",
 	    (intmax_t)now.tv_sec, now.tv_nsec,
@@ -353,7 +354,7 @@ test_sig_discard_ign(bool ignore)
 
 	sigemptyset(&mask);
 	sigaddset(&mask, SIGUSR2);
-	ATF_REQUIRE(sigprocmask(SIG_SETMASK, &mask, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigprocmask(SIG_SETMASK, &mask, NULL));
 
 	pid = support_create_sig_proc(SIGUSR2, 1, 100000);
 
@@ -369,7 +370,7 @@ test_sig_discard_ign(bool ignore)
 		ATF_REQUIRE_EQ_MSG(SIGUSR2, rv,
 		    "sigtimedwait() ign=off should return SIGUSR2, rv %d errno %d",
 		    rv, errno);
-	ATF_REQUIRE(waitid(P_PID, pid, NULL, WEXITED) == 0);
+	ATF_REQUIRE_INTEQ(0, waitid(P_PID, pid, NULL, WEXITED));
 }
 
 static void
@@ -408,8 +409,9 @@ support_check_sigchld(sigset_t *set, int code, int status, pid_t pid,
 		    "sigwaitinfo() %d != SIGCHLD", sig);
 	if (dequeue == false)
 		support_check_siginfo(code, status, pid, &si, SIGCHLD);
-	if (dequeue == true)
-		ATF_REQUIRE(waitid(P_PID, kpid, &si, WEXITED) == 0);
+	if (dequeue == true) {
+		ATF_REQUIRE_INTEQ(0, waitid(P_PID, kpid, &si, WEXITED));
+	}
 }
 
 static void
@@ -435,13 +437,13 @@ test_wait_dequeue_sigchld(bool dequeue)
 	sa.sa_flags = SA_SIGINFO | SA_RESTART;
 	sa.sa_sigaction = dummy_sigchld;
 	sigemptyset(&sa.sa_mask);
-	ATF_REQUIRE(sigaction(SIGCHLD, &sa, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigaction(SIGCHLD, &sa, NULL));
 
 	support_signal(SIGUSR2, dummy_sig_handler);
 
 	sigemptyset(&set);
 	sigaddset(&set, SIGCHLD);
-	ATF_REQUIRE(sigprocmask(SIG_BLOCK, &set, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigprocmask(SIG_BLOCK, &set, NULL));
 
 	if (dequeue)
 		support_sysctlset("kern.wait_dequeue_sigchld", 1);
@@ -456,23 +458,23 @@ test_wait_dequeue_sigchld(bool dequeue)
 	}
 
 	bzero(&si, sizeof(si));
-	ATF_REQUIRE(waitid(P_PID, pid, &si, WSTOPPED) == 0);
+	ATF_REQUIRE_INTEQ(0, waitid(P_PID, pid, &si, WSTOPPED));
 
 	support_check_siginfo(CLD_STOPPED, SIGSTOP, pid, &si, SIGCHLD);
 	support_check_sigchld(&set, CLD_STOPPED, SIGSTOP, pid, dequeue);
 
-	ATF_REQUIRE(kill(pid, SIGCONT) == 0);
+	ATF_REQUIRE_INTEQ(0, kill(pid, SIGCONT));
 
 	bzero(&si, sizeof(si));
-	ATF_REQUIRE(waitid(P_PID, pid, &si, WCONTINUED) == 0);
+	ATF_REQUIRE_INTEQ(0, waitid(P_PID, pid, &si, WCONTINUED));
 
 	support_check_siginfo(CLD_CONTINUED, SIGCONT, pid, &si, SIGCHLD);
 	support_check_sigchld(&set, CLD_CONTINUED, SIGCONT, pid, dequeue);
 
-	ATF_REQUIRE(kill(pid, SIGKILL) == 0);
+	ATF_REQUIRE_INTEQ(0, kill(pid, SIGKILL));
 
 	bzero(&si, sizeof(si));
-	ATF_REQUIRE(waitid(P_PID, pid, &si, WEXITED) == 0);
+	ATF_REQUIRE_INTEQ(0, waitid(P_PID, pid, &si, WEXITED));
 
 	support_check_siginfo(CLD_KILLED, SIGKILL, pid, &si, SIGCHLD);
 }

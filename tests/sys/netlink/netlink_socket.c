@@ -77,15 +77,15 @@ fullsocket(void)
 	u_int cnt = 0;
 
 	ATF_REQUIRE((fd = socket(PF_NETLINK, SOCK_RAW, NETLINK_ROUTE)) != -1);
-	ATF_REQUIRE(getsockopt(fd, SOL_SOCKET, SO_SNDBUF, &sendspace,
-	    &slen) == 0);
-	ATF_REQUIRE(getsockopt(fd, SOL_SOCKET, SO_RCVBUF, &recvspace,
-	    &slen) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  getsockopt(fd, SOL_SOCKET, SO_SNDBUF, &sendspace, &slen));
+	ATF_REQUIRE_INTEQ(0,
+			  getsockopt(fd, SOL_SOCKET, SO_RCVBUF, &recvspace, &slen));
 
 	/* Check the expected size of reply on a single RTM_GETLINK. */
-	ATF_REQUIRE(send(fd, &hdr, sizeof(hdr), 0) == sizeof(hdr));
-	ATF_REQUIRE(recv(fd, buf, sizeof(hdr), MSG_WAITALL | MSG_PEEK) ==
-	    sizeof(hdr));
+	ATF_REQUIRE_INTEQ(sizeof(hdr), send(fd, &hdr, sizeof(hdr), 0));
+	ATF_REQUIRE_INTEQ(sizeof(hdr),
+			  recv(fd, buf, sizeof(hdr), MSG_WAITALL | MSG_PEEK));
 	ATF_REQUIRE(ioctl(fd, FIONREAD, &rsize) != -1);
 
 
@@ -105,7 +105,7 @@ fullsocket(void)
 		if (__predict_true(rv == sizeof(hdr)))
 			cnt++;
 		else {
-			ATF_REQUIRE(errno == EAGAIN);
+			ATF_REQUIRE_INTEQ(EAGAIN, errno);
 			ATF_REQUIRE(sizeof(hdr) * cnt > sendspace);
 		}
 		ATF_REQUIRE(ioctl(fd, FIONREAD, &recvavail) != -1);
@@ -185,18 +185,18 @@ cmsg_check(struct msghdr *msg)
 	struct nl_control *nlc;
 
 	ATF_REQUIRE((cmsg = CMSG_FIRSTHDR(msg)) != NULL);
-	ATF_REQUIRE(cmsg->cmsg_level == SOL_NETLINK);
-	ATF_REQUIRE(cmsg->cmsg_type == NETLINK_MSG_INFO);
+	ATF_REQUIRE_INTEQ(SOL_NETLINK, cmsg->cmsg_level);
+	ATF_REQUIRE_INTEQ(NETLINK_MSG_INFO, cmsg->cmsg_type);
 	nlc = (struct nl_control *)CMSG_DATA(cmsg);
-	ATF_REQUIRE(nlc[0].nla.nla_type == NLMSGINFO_ATTR_PROCESS_ID);
+	ATF_REQUIRE_INTEQ(NLMSGINFO_ATTR_PROCESS_ID, nlc[0].nla.nla_type);
 	if (pid == 0)
 		pid = getpid();
-	ATF_REQUIRE(nlc[0].val == pid);
-	ATF_REQUIRE(nlc[1].nla.nla_type == NLMSGINFO_ATTR_PORT_ID);
+	ATF_REQUIRE_INTEQ(pid, nlc[0].val);
+	ATF_REQUIRE_INTEQ(NLMSGINFO_ATTR_PORT_ID, nlc[1].nla.nla_type);
 	/* XXX need another test to test port id */
-	ATF_REQUIRE(nlc[1].val == 0);
-	ATF_REQUIRE(CMSG_NXTHDR(msg, cmsg) == NULL);
-	ATF_REQUIRE((msg->msg_flags & MSG_CTRUNC) == 0);
+	ATF_REQUIRE_INTEQ(0, nlc[1].val);
+	ATF_REQUIRE_EQ(NULL, CMSG_NXTHDR(msg, cmsg));
+	ATF_REQUIRE_INTEQ(0, (msg->msg_flags & MSG_CTRUNC));
 }
 
 ATF_TC(sizes);

@@ -88,7 +88,7 @@ tcp_socketpair(int out[2], int domain)
 		sin.sin_port = htons(0);
 		sinp = (struct sockaddr *)&sin;
 	} else {
-		ATF_REQUIRE(domain == PF_INET6);
+		ATF_REQUIRE_INTEQ(PF_INET6, domain);
 		memset(&sin6, 0, sizeof(sin6));
 		sin6.sin6_family = AF_INET6;
 		sin6.sin6_len = sizeof(sin6);

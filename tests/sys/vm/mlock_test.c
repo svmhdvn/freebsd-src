@@ -63,18 +63,18 @@ test_wired_copy_on_write(void *addr, size_t len)
 		_exit(0);
 	}
 
-	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE_INTEQ(pid, waitpid(pid, &status, 0));
 	ATF_REQUIRE_MSG(!WIFEXITED(status),
 	    "child exited with status %d", WEXITSTATUS(status));
 	ATF_REQUIRE(WIFSTOPPED(status));
-	ATF_REQUIRE(WSTOPSIG(status) == SIGSTOP);
+	ATF_REQUIRE_INTEQ(SIGSTOP, WSTOPSIG(status));
 
 	errno = 0;
 	val = ptrace(PT_READ_D, pid, addr, 0);
-	ATF_REQUIRE(errno == 0);
-	ATF_REQUIRE(ptrace(PT_WRITE_D, pid, addr, val) == 0);
-	ATF_REQUIRE(ptrace(PT_CONTINUE, pid, (caddr_t)1, 0) == 0);
-	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE_INTEQ(0, errno);
+	ATF_REQUIRE_INTEQ(0, ptrace(PT_WRITE_D, pid, addr, val));
+	ATF_REQUIRE_INTEQ(0, ptrace(PT_CONTINUE, pid, (caddr_t)1, 0));
+	ATF_REQUIRE_INTEQ(pid, waitpid(pid, &status, 0));
 	ATF_REQUIRE(WIFEXITED(status));
 	ATF_REQUIRE_MSG(WEXITSTATUS(status) == 0,
 	    "child exited with status %d", WSTOPSIG(status));

@@ -43,7 +43,7 @@
 
 #include <atf-c.h>
 
-#define	FSIZE	(size_t)(2 * 1024 * 1024)
+const size_t FSIZE = (2 * 1024 * 1024);
 
 struct ctx {
 	EVP_PKEY *pkey;		/* Self-signed key ... */
@@ -125,24 +125,25 @@ common_init(struct ctx *c, int sbsize)
 	 * Create random filled file with memory mapping.
 	 */
 	ATF_REQUIRE((c->fd = mkstemp(tempname)) > 0);
-	ATF_REQUIRE(unlink(tempname) == 0);
-	ATF_REQUIRE(ftruncate(c->fd, FSIZE) == 0);
+	ATF_REQUIRE_INTEQ(0, unlink(tempname));
+	ATF_REQUIRE_INTEQ(0, ftruncate(c->fd, FSIZE));
 	ATF_REQUIRE((c->mfd = mmap(NULL, FSIZE, PROT_READ | PROT_WRITE,
 	    MAP_SHARED, c->fd, 0)) != MAP_FAILED);
 	arc4random_buf(c->mfd, FSIZE);
 
-	ATF_REQUIRE(pthread_mutex_init(&c->mtx, NULL) == 0);
-	ATF_REQUIRE(pthread_cond_init(&c->cv, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_init(&c->mtx, NULL));
+	ATF_REQUIRE_INTEQ(0, pthread_cond_init(&c->cv, NULL));
 
 	/*
 	 * Start server and wait for it to finish bind(2) + listen(2).
 	 */
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
-	ATF_REQUIRE(pthread_create(&c->thr, NULL, server_thread, c) == 0);
-	if (c->state != READY)
-		ATF_REQUIRE(pthread_cond_wait(&c->cv, &c->mtx) == 0);
-	ATF_REQUIRE(c->state == READY);
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
+	ATF_REQUIRE_INTEQ(0, pthread_create(&c->thr, NULL, server_thread, c));
+	if (c->state != READY) {
+		ATF_REQUIRE_INTEQ(0, pthread_cond_wait(&c->cv, &c->mtx));
+	}
+	ATF_REQUIRE_INTEQ(READY, c->state);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
 
 	/*
 	 * Connect client.
@@ -154,19 +155,22 @@ common_init(struct ctx *c, int sbsize)
 	ssl = c->cln = SSL_new(c->ctx);
 	ATF_REQUIRE(c->cln != NULL);
 	ATF_REQUIRE((c->cs = socket(AF_INET, SOCK_STREAM, 0)) > 0);
-	if (c->sbsize != 0)
-		ATF_REQUIRE(setsockopt(c->cs, SOL_SOCKET, SO_RCVBUF,
-		    &c->sbsize, sizeof(int)) == 0);
-	ATF_REQUIRE(connect(c->cs, (struct sockaddr *)&(struct sockaddr_in)
-	    { .sin_family = AF_INET, .sin_len = sizeof(struct sockaddr_in),
-	      .sin_addr.s_addr = htonl(INADDR_LOOPBACK), .sin_port = c->port },
-	    sizeof(struct sockaddr_in)) == 0);
-	ATF_REQUIRE(SSL_set_fd(ssl, c->cs) == 1);
+	if (c->sbsize != 0) {
+		ATF_REQUIRE_INTEQ(0,
+				  setsockopt(c->cs, SOL_SOCKET, SO_RCVBUF, &c->sbsize, sizeof(int)));
+	}
+	ATF_REQUIRE_INTEQ(0, connect(c->cs, (struct sockaddr *)&(struct sockaddr_in){
+	      .sin_family = AF_INET,
+	      .sin_len = sizeof(struct sockaddr_in),
+	      .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+	      .sin_port = c->port,
+	    }, sizeof(struct sockaddr_in)));
+	ATF_REQUIRE_INTEQ(1, SSL_set_fd(ssl, c->cs));
 	ATF_REQUIRE(snprintf(hostname, sizeof(hostname), "localhost:%u",
 	    ntohs(c->port)) >= (int)sizeof("localhost:0"));
-	ATF_REQUIRE(SSL_set_tlsext_host_name(ssl, hostname) == 1);
+	ATF_REQUIRE_INTEQ(1, SSL_set_tlsext_host_name(ssl, hostname));
 	SSL_set_verify(ssl, SSL_VERIFY_PEER, NULL);
-	ATF_REQUIRE(SSL_connect(ssl) == 1);
+	ATF_REQUIRE_INTEQ(1, SSL_connect(ssl));
 	SSL_set_mode(ssl, SSL_MODE_AUTO_RETRY);
 	ATF_REQUIRE(fcntl(c->cs, F_SETFL, O_NONBLOCK) != -1);
 }
@@ -175,14 +179,14 @@ static void
 common_cleanup(struct ctx *c)
 {
 
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
 	c->state = EXITING;
-	ATF_REQUIRE(pthread_cond_signal(&c->cv) == 0);
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
-	ATF_REQUIRE(pthread_join(c->thr, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_cond_signal(&c->cv));
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
+	ATF_REQUIRE_INTEQ(0, pthread_join(c->thr, NULL));
 
-	ATF_REQUIRE(pthread_mutex_destroy(&c->mtx) == 0);
-	ATF_REQUIRE(pthread_cond_destroy(&c->cv) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_destroy(&c->mtx));
+	ATF_REQUIRE_INTEQ(0, pthread_cond_destroy(&c->cv));
 
 	SSL_free(c->cln);
 	SSL_CTX_free(c->ctx);
@@ -210,21 +214,24 @@ server_thread(void *arg)
 	SSL_CTX_use_PrivateKey(srv, c->pkey);
 	SSL_CTX_use_certificate(srv, c->cert);
 	ATF_REQUIRE((s = socket(AF_INET, SOCK_STREAM, 0)) > 0);
-	ATF_REQUIRE(setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &(socklen_t){1},
-	     sizeof(int)) == 0);
-	if (c->sbsize != 0)
-		ATF_REQUIRE(setsockopt(s, SOL_SOCKET, SO_SNDBUF, &c->sbsize,
-		    sizeof(int)) == 0);
-	ATF_REQUIRE(bind(s, (struct sockaddr *)&sin, sizeof(sin)) == 0);
-	ATF_REQUIRE(getsockname(s, (struct sockaddr *)&sin,
-	    &(socklen_t){ sizeof(sin) }) == 0);
-	ATF_REQUIRE(listen(s, -1) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &(socklen_t){
+				1,
+	     }, sizeof(int)));
+	if (c->sbsize != 0) {
+		ATF_REQUIRE_INTEQ(0,
+				  setsockopt(s, SOL_SOCKET, SO_SNDBUF, &c->sbsize, sizeof(int)));
+	}
+	ATF_REQUIRE_INTEQ(0, bind(s, (struct sockaddr *)&sin, sizeof(sin)));
+	ATF_REQUIRE_INTEQ(0, getsockname(s, (struct sockaddr *)&sin, &(socklen_t){
+				sizeof(sin),
+	    }));
+	ATF_REQUIRE_INTEQ(0, listen(s, -1));
 
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
 	c->port = sin.sin_port;
 	c->state = READY;
-	ATF_REQUIRE(pthread_cond_signal(&c->cv) == 0);
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_cond_signal(&c->cv));
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
 
 	ATF_REQUIRE((c->ss = accept(s, NULL, NULL)) > 0);
 	ssl = c->srv = SSL_new(srv);
@@ -232,7 +239,7 @@ server_thread(void *arg)
 	SSL_set_mode(ssl, SSL_MODE_AUTO_RETRY);
 	ATF_REQUIRE(SSL_accept(ssl) > 0);
 
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
 	while (c->state != EXITING) {
 		if (c->state == RUNNING) {
 			ATF_REQUIRE(fcntl(c->ss, F_SETFL,
@@ -241,11 +248,11 @@ server_thread(void *arg)
 			    c->size, 0);
 			c->state = READY;
 		}
-		ATF_REQUIRE(c->state == READY);
-		ATF_REQUIRE(pthread_cond_signal(&c->cv) == 0);
-		ATF_REQUIRE(pthread_cond_wait(&c->cv, &c->mtx) == 0);
+		ATF_REQUIRE_INTEQ(READY, c->state);
+		ATF_REQUIRE_INTEQ(0, pthread_cond_signal(&c->cv));
+		ATF_REQUIRE_INTEQ(0, pthread_cond_wait(&c->cv, &c->mtx));
 	}
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
 
 	SSL_shutdown(ssl);
 	SSL_free(ssl);
@@ -259,28 +266,29 @@ server_thread(void *arg)
 static void
 sendme_locked(struct ctx *c, off_t offset, size_t size, bool nb)
 {
-	ATF_REQUIRE(c->state == READY);
+	ATF_REQUIRE_INTEQ(READY, c->state);
 	c->state = RUNNING;
 	c->offset = offset;
 	c->size = size;
 	c->nb = nb;
-	ATF_REQUIRE(pthread_cond_signal(&c->cv) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_cond_signal(&c->cv));
 }
 
 static void
 sendme_locked_wait(struct ctx *c, off_t offset, size_t size, bool nb)
 {
 	sendme_locked(c, offset, size, nb);
-	while (c->state != READY)
-		ATF_REQUIRE(pthread_cond_wait(&c->cv, &c->mtx) == 0);
+	while (c->state != READY) {
+		ATF_REQUIRE_INTEQ(0, pthread_cond_wait(&c->cv, &c->mtx));
+	}
 }
 
 static void
 sendme(struct ctx *c, off_t offset, size_t size, bool nb)
 {
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
 	sendme_locked(c, offset, size, nb);
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
 }
 
 /*
@@ -293,9 +301,12 @@ SSL_read_b(SSL *ssl, void *buf, int size)
 
 	ATF_REQUIRE((fd = SSL_get_fd(ssl)) > 0);
 	while ((rv = SSL_read(ssl, buf, size)) <= 0 &&
-	    SSL_get_error(ssl, rv) == SSL_ERROR_WANT_READ)
-		ATF_REQUIRE(poll(&(struct pollfd){ .fd = fd, .events = POLLIN },
-		    1, INFTIM) == 1);
+	    SSL_get_error(ssl, rv) == SSL_ERROR_WANT_READ) {
+		ATF_REQUIRE_INTEQ(1, poll(&(struct pollfd){
+					.fd = fd,
+					.events = POLLIN,
+				}, 1, INFTIM));
+	}
 
 	return (rv);
 }
@@ -303,9 +314,9 @@ SSL_read_b(SSL *ssl, void *buf, int size)
 static void
 require_sbytes(struct ctx *c, ssize_t expect)
 {
-	ATF_REQUIRE(pthread_mutex_lock(&c->mtx) == 0);
-	ATF_REQUIRE(c->sbytes == expect);
-	ATF_REQUIRE(pthread_mutex_unlock(&c->mtx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_lock(&c->mtx));
+	ATF_REQUIRE_INTEQ(expect, c->sbytes);
+	ATF_REQUIRE_INTEQ(0, pthread_mutex_unlock(&c->mtx));
 }
 
 ATF_TC_WITHOUT_HEAD(basic);

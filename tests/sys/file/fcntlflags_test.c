@@ -52,7 +52,7 @@ basic_tests(const char *path, int omode, const char *omodetext)
 	ATF_REQUIRE_MSG(flags1 != -1, "fcntl(F_GETFL) (1) failed: %s",
 	    strerror(errno));
 	ATF_REQUIRE_INTEQ(omode, flags1 & CORRECT_O_ACCMODE);
-	ATF_REQUIRE((flags1 & O_NONBLOCK) == 0);
+	ATF_REQUIRE_INTEQ(0, (flags1 & O_NONBLOCK));
 
 	ATF_REQUIRE_MSG(fcntl(fd, F_SETFL, flags1) != -1,
 	    "fcntl(F_SETFL) same flags failed: %s", strerror(errno));

@@ -322,7 +322,7 @@ do_one_shared_shadow_inval(bool lazy_cow, size_t pagesize, size_t len,
 	dprintf("P0 (pid %d) %s(collapse=%d, block_xfer=%d, full_mod=%d)\n",
 	    pid, __func__, (int)collapse, (int)block_xfer, (int)full_mod);
 
-	ATF_REQUIRE(procctl(P_PID, pid, PROC_REAP_ACQUIRE, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, procctl(P_PID, pid, PROC_REAP_ACQUIRE, NULL));
 
 	/* Shared memory for coordination. */
 	ss = mmap(NULL, sizeof(*ss), PROT_READ | PROT_WRITE,
@@ -350,8 +350,9 @@ do_one_shared_shadow_inval(bool lazy_cow, size_t pagesize, size_t len,
 	atomic_thread_fence_acq();
 	ATF_REQUIRE(ss->okay);
 
-	ATF_REQUIRE(munmap(ss, sizeof(*ss)) == 0);
-	ATF_REQUIRE(procctl(P_PID, getpid(), PROC_REAP_RELEASE, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, munmap(ss, sizeof(*ss)));
+	ATF_REQUIRE_INTEQ(0,
+			  procctl(P_PID, getpid(), PROC_REAP_RELEASE, NULL));
 }
 
 static void
@@ -360,8 +361,8 @@ do_shared_shadow_inval(bool lazy_cow)
 	size_t largepagesize, pagesize, pagesizes[MAXPAGESIZES], sysctllen;
 
 	sysctllen = sizeof(pagesizes);
-	ATF_REQUIRE(sysctlbyname("hw.pagesizes", pagesizes, &sysctllen, NULL,
-	    0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("hw.pagesizes", pagesizes, &sysctllen, NULL, 0));
 	ATF_REQUIRE(sysctllen >= sizeof(size_t));
 
 	pagesize = pagesizes[0];
@@ -389,7 +390,7 @@ do_shared_shadow_inval_eager(void)
 	struct rlimit rl;
 
 	rl.rlim_cur = rl.rlim_max = RLIM_INFINITY;
-	ATF_REQUIRE(setrlimit(RLIMIT_MEMLOCK, &rl) == 0);
+	ATF_REQUIRE_INTEQ(0, setrlimit(RLIMIT_MEMLOCK, &rl));
 
 	do_shared_shadow_inval(false);
 }

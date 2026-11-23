@@ -71,12 +71,12 @@ shutdown_thread(int s)
 	pthread_t t;
 	int rv;
 
-	ATF_REQUIRE(pthread_create(&t, NULL, blocking_thread, &s) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_create(&t, NULL, blocking_thread, &s));
 	usleep(1000);
-	ATF_REQUIRE(shutdown(s, SHUT_RD) == -1);
-	ATF_REQUIRE(errno == ENOTCONN);
-	ATF_REQUIRE(pthread_join(t, (void *)&rv) == 0);
-	ATF_REQUIRE(rv == 0);
+	ATF_REQUIRE_INTEQ(-1, shutdown(s, SHUT_RD));
+	ATF_REQUIRE_INTEQ(ENOTCONN, errno);
+	ATF_REQUIRE_INTEQ(0, pthread_join(t, (void *)&rv));
+	ATF_REQUIRE_INTEQ(0, rv);
 	close(s);
 }
 

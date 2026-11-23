@@ -50,24 +50,26 @@ rawsender(bool mcast)
 	int s;
 
 	ATF_REQUIRE((s = socket(PF_INET, SOCK_RAW, 0)) != -1);
-	ATF_REQUIRE(setsockopt(s, IPPROTO_IP, IP_HDRINCL, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s, IPPROTO_IP, IP_HDRINCL, &(int){
+				1,
+	    }, sizeof(int)));
 	/*
 	 * Make sending socket connected.  The socket API requires connected
 	 * status to use send(2), even with IP_HDRINCL.
 	 */
-	ATF_REQUIRE(connect(s,
-	    (struct sockaddr *)&(struct sockaddr_in){
+	ATF_REQUIRE_INTEQ(0, connect(s, (struct sockaddr *)&(struct sockaddr_in){
 		.sin_family = AF_INET,
 		.sin_len = sizeof(struct sockaddr_in),
-		.sin_addr = { htonl(INADDR_ANY) },
-	    }, sizeof(struct sockaddr_in)) == 0);
+		.sin_addr = {
+					htonl(INADDR_ANY),
+		},
+	    }, sizeof(struct sockaddr_in)));
 
-	if (mcast)
-		ATF_REQUIRE(setsockopt(s, IPPROTO_IP, IP_MULTICAST_IF,
-		    &(struct ip_mreqn){
+	if (mcast) {
+		ATF_REQUIRE_INTEQ(0, setsockopt(s, IPPROTO_IP, IP_MULTICAST_IF, &(struct ip_mreqn){
 			.imr_ifindex = if_nametoindex("lo0"),
-		    }, sizeof(struct ip_mreqn)) == 0);
+		    }, sizeof(struct ip_mreqn)));
+	}
 
 	return (s);
 }

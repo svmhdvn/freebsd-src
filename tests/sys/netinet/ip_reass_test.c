@@ -62,7 +62,7 @@ in_cksum(void *data, size_t len)
 	size_t i;
 	uint32_t cksum;
 
-	ATF_REQUIRE(len % 2 == 0);
+	ATF_REQUIRE_INTEQ(0, len % 2);
 	cksump = (uint16_t *)data;
 	cksum = 0;
 	for (i = 0; i < len / sizeof(uint16_t); i++)
@@ -152,7 +152,7 @@ open_lobpf(in_addr_t *addrp)
 	ATF_REQUIRE_MSG(fd >= 0, "open(/dev/bpf0): %s", strerror(errno));
 
 	error = getifaddrs(&ifap);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	for (ifa = ifap; ifa != NULL; ifa = ifa->ifa_next)
 		if ((ifa->ifa_flags & IFF_LOOPBACK) != 0 &&
 		    ifa->ifa_addr->sa_family == AF_INET)
@@ -179,8 +179,8 @@ require_reass(void)
 	int max;
 
 	len = sizeof(max);
-	ATF_REQUIRE(sysctlbyname("net.inet.ip.maxfragpackets", &max, &len,
-	    NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("net.inet.ip.maxfragpackets", &max, &len, NULL, 0));
 	if (max == 0)
 		atf_tc_skip("IP reassembly is disabled "
 		    "(net.inet.ip.maxfragpackets=0)");
@@ -197,7 +197,7 @@ get_ipstat(struct ipstat *stat)
 	error = sysctlbyname("net.inet.ip.stats", stat, &len, NULL, 0);
 	ATF_REQUIRE_MSG(error == 0, "sysctl(net.inet.ip.stats) failed: %s",
 	    strerror(errno));
-	ATF_REQUIRE(len == sizeof(*stat));
+	ATF_REQUIRE_INTEQ(sizeof(*stat), len);
 }
 
 #define	CHECK_IP_COUNTER(oldp, newp, counter)				\

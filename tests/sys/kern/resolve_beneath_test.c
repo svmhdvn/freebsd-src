@@ -29,10 +29,10 @@ setup(void)
 	ATF_REQUIRE_EQ(0, mkdir("outside", 0755));
 	ATF_REQUIRE((tfd = open("outside/target", O_CREAT | O_WRONLY, 0644)) >=
 	    0);
-	ATF_REQUIRE(close(tfd) == 0);
+	ATF_REQUIRE_INTEQ(0, close(tfd));
 	ATF_REQUIRE_EQ(0, mkdir("outside/dir", 0755));
 	ATF_REQUIRE((tfd = open("base/file", O_CREAT | O_WRONLY, 0644)) >= 0);
-	ATF_REQUIRE(close(tfd) == 0);
+	ATF_REQUIRE_INTEQ(0, close(tfd));
 	ATF_REQUIRE_EQ(0, mkdir("base/subdir", 0755));
 	ATF_REQUIRE((fd = open("base", O_DIRECTORY | O_RDONLY)) >= 0);
 	return (fd);

@@ -132,7 +132,8 @@ openfiles(void)
 	int files;
 	size_t len = sizeof(files);
 
-	ATF_REQUIRE(sysctlbyname("kern.openfiles", &files, &len, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.openfiles", &files, &len, NULL, 0));
 
 	return (files);
 }
@@ -347,8 +348,10 @@ fill(int fd)
 
 	for (ssize_t sent = 0;
 	    sent + sendspace + sizeof(struct sockaddr) < recvspace;
-	    sent += sendspace + sizeof(struct sockaddr))
-		ATF_REQUIRE(send(fd, buf, sendspace, 0) == (ssize_t)sendspace);
+	    sent += sendspace + sizeof(struct sockaddr)) {
+		ATF_REQUIRE_INTEQ((ssize_t)sendspace,
+				  send(fd, buf, sendspace, 0));
+	}
 #endif
 	free(buf);
 }

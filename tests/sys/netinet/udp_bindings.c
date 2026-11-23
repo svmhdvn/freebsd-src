@@ -52,8 +52,8 @@ sendtolocalhost(int s)
 		.sin_port = htons(1638),
 	};
 
-	ATF_REQUIRE(sendto(s, buf, sizeof(buf), 0, (struct sockaddr *)&dst,
-	    sizeof(dst)) == sizeof(buf));
+	ATF_REQUIRE_INTEQ(sizeof(buf),
+			  sendto(s, buf, sizeof(buf), 0, (struct sockaddr *)&dst, sizeof(dst)));
 }
 
 /*
@@ -67,11 +67,11 @@ echo(void *arg)
 	socklen_t slen = sizeof(sin);
 	char rbuf[sizeof(buf)];
 
-	ATF_REQUIRE(recvfrom(s, &rbuf, sizeof(rbuf), 0, (struct sockaddr *)&sin,
-	    &slen) == sizeof(rbuf));
+	ATF_REQUIRE_INTEQ(sizeof(rbuf),
+			  recvfrom(s, &rbuf, sizeof(rbuf), 0, (struct sockaddr *)&sin, &slen));
 	printf("Echo to %s:%u\n", inet_ntoa(sin.sin_addr), ntohs(sin.sin_port));
-	ATF_REQUIRE(sendto(s, &sin, sizeof(sin), 0, (struct sockaddr *)&sin,
-	    sizeof(sin)) == sizeof(sin));
+	ATF_REQUIRE_INTEQ(sizeof(sin),
+			  sendto(s, &sin, sizeof(sin), 0, (struct sockaddr *)&sin, sizeof(sin)));
 	return (NULL);
 }
 

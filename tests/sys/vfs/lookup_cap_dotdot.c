@@ -48,7 +48,7 @@ touchat(int _dirfd, const char *name)
 
 	ATF_REQUIRE((fd = openat(_dirfd, name, O_CREAT | O_TRUNC | O_WRONLY,
 	    0777)) >= 0);
-	ATF_REQUIRE(close(fd) == 0);
+	ATF_REQUIRE_INTEQ(0, close(fd));
 }
 
 static void
@@ -59,19 +59,19 @@ prepare_dotdot_tests(void)
 	ATF_REQUIRE(getcwd(cwd, sizeof(cwd)) != NULL);
 	asprintf(&abspath, "%s/testdir/d1/f1", cwd);
 
-	ATF_REQUIRE(mkdir("testdir", 0777) == 0);
+	ATF_REQUIRE_INTEQ(0, mkdir("testdir", 0777));
 	ATF_REQUIRE((dirfd = open("testdir", O_RDONLY)) >= 0);
 
-	ATF_REQUIRE(mkdirat(dirfd, "d1", 0777) == 0);
-	ATF_REQUIRE(mkdirat(dirfd, "d1/d2", 0777) == 0);
-	ATF_REQUIRE(mkdirat(dirfd, "d1/d2/d3", 0777) == 0);
+	ATF_REQUIRE_INTEQ(0, mkdirat(dirfd, "d1", 0777));
+	ATF_REQUIRE_INTEQ(0, mkdirat(dirfd, "d1/d2", 0777));
+	ATF_REQUIRE_INTEQ(0, mkdirat(dirfd, "d1/d2/d3", 0777));
 	touchat(dirfd, "d1/f1");
 	touchat(dirfd, "d1/d2/f2");
 	touchat(dirfd, "d1/d2/d3/f3");
-	ATF_REQUIRE(symlinkat("d1/d2/d3", dirfd, "l3") == 0);
-	ATF_REQUIRE(symlinkat("../testdir/d1", dirfd, "lup") == 0);
-	ATF_REQUIRE(symlinkat("../..", dirfd, "d1/d2/d3/ld1") == 0);
-	ATF_REQUIRE(symlinkat("../../f1", dirfd, "d1/d2/d3/lf1") == 0);
+	ATF_REQUIRE_INTEQ(0, symlinkat("d1/d2/d3", dirfd, "l3"));
+	ATF_REQUIRE_INTEQ(0, symlinkat("../testdir/d1", dirfd, "lup"));
+	ATF_REQUIRE_INTEQ(0, symlinkat("../..", dirfd, "d1/d2/d3/ld1"));
+	ATF_REQUIRE_INTEQ(0, symlinkat("../../f1", dirfd, "d1/d2/d3/lf1"));
 }
 
 static void

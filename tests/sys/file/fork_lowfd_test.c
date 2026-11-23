@@ -31,11 +31,11 @@ child_dup(void)
 	pid_t pid;
 
 	/* Park the pipe high so that it does not change the layout. */
-	ATF_REQUIRE(pipe(fds) == 0);
-	ATF_REQUIRE(dup2(fds[0], RFD) == RFD);
-	ATF_REQUIRE(dup2(fds[1], WFD) == WFD);
-	ATF_REQUIRE(close(fds[0]) == 0);
-	ATF_REQUIRE(close(fds[1]) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe(fds));
+	ATF_REQUIRE_INTEQ(RFD, dup2(fds[0], RFD));
+	ATF_REQUIRE_INTEQ(WFD, dup2(fds[1], WFD));
+	ATF_REQUIRE_INTEQ(0, close(fds[0]));
+	ATF_REQUIRE_INTEQ(0, close(fds[1]));
 
 	pid = fork();
 	ATF_REQUIRE(pid != -1);
@@ -43,10 +43,10 @@ child_dup(void)
 		fd = dup(STDIN_FILENO);
 		_exit(write(WFD, &fd, sizeof(fd)) == sizeof(fd) ? 0 : 1);
 	}
-	ATF_REQUIRE(close(WFD) == 0);
-	ATF_REQUIRE(read(RFD, &fd, sizeof(fd)) == sizeof(fd));
-	ATF_REQUIRE(close(RFD) == 0);
-	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE_INTEQ(0, close(WFD));
+	ATF_REQUIRE_INTEQ(sizeof(fd), read(RFD, &fd, sizeof(fd)));
+	ATF_REQUIRE_INTEQ(0, close(RFD));
+	ATF_REQUIRE_INTEQ(pid, waitpid(pid, &status, 0));
 	ATF_REQUIRE(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 	return (fd);
 }

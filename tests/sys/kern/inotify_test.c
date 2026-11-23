@@ -64,7 +64,7 @@ ev2name(int event)
 static void
 close_checked(int fd)
 {
-	ATF_REQUIRE(close(fd) == 0);
+	ATF_REQUIRE_INTEQ(0, close(fd));
 }
 
 /*
@@ -75,8 +75,8 @@ close_inotify(int fd)
 {
 	int n;
 
-	ATF_REQUIRE(ioctl(fd, FIONREAD, &n) == 0);
-	ATF_REQUIRE(n == 0);
+	ATF_REQUIRE_INTEQ(0, ioctl(fd, FIONREAD, &n));
+	ATF_REQUIRE_INTEQ(0, n);
 	close_checked(fd);
 }
 
@@ -99,8 +99,8 @@ consume_event_cookie(int ifd, int wd, unsigned int event, unsigned int flags,
 	ATF_REQUIRE_MSG(n >= 0, "failed to read event %s: %s",
 	    ev2name(event), strerror(errno));
 	ATF_REQUIRE((size_t)n >= sizeof(*ev));
-	ATF_REQUIRE((size_t)n == sizeof(*ev) + ev->len);
-	ATF_REQUIRE((size_t)n == evsz);
+	ATF_REQUIRE_INTEQ(sizeof(*ev) + ev->len, (size_t)n);
+	ATF_REQUIRE_INTEQ(evsz, (size_t)n);
 
 	ATF_REQUIRE_MSG((ev->mask & IN_ALL_EVENTS) == event,
 	    "expected event %#x, got %#x", event, ev->mask);
@@ -111,8 +111,9 @@ consume_event_cookie(int ifd, int wd, unsigned int event, unsigned int flags,
 	ATF_REQUIRE_MSG(name == NULL || strcmp(name, ev->name) == 0,
 	    "expected name '%s', got '%s'", name, ev->name);
 	cookie = ev->cookie;
-	if ((ev->mask & (IN_MOVED_FROM | IN_MOVED_TO)) == 0)
-		ATF_REQUIRE(cookie == 0);
+	if ((ev->mask & (IN_MOVED_FROM | IN_MOVED_TO)) == 0) {
+		ATF_REQUIRE_INTEQ(0, cookie);
+	}
 	free(ev);
 	return (cookie);
 }
@@ -210,7 +211,7 @@ watch_dir(int ifd, int events, char *path)
 
 	strlcpy(path, "test.XXXXXX", PATH_MAX);
 	p = mkdtemp(path);
-	ATF_REQUIRE(p == path);
+	ATF_REQUIRE_EQ(path, p);
 
 	wd = inotify_add_watch(ifd, path, events);
 	ATF_REQUIRE(wd != -1);

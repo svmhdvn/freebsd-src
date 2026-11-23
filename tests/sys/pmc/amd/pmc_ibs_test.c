@@ -64,8 +64,8 @@ pin_cpu(void)
 	cpuset_t mask;
 	int cpu;
 
-	ATF_REQUIRE(cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	cpu = CPU_FFS(&mask) - 1;
 	ATF_REQUIRE(cpu >= 0);
 	CPU_ZERO(&mask);
@@ -310,7 +310,7 @@ wait_log(void *parser, int kq, pmc_id_t id, pid_t pid, bool closing,
 	const struct pmclog_ev_callchain *cc;
 	const uint8_t *hdr;
 
-	ATF_REQUIRE(clock_gettime(CLOCK_MONOTONIC, &deadline) == 0);
+	ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_MONOTONIC, &deadline));
 	deadline.tv_sec += LOG_WAIT_SECONDS;
 	for (;;) {
 		if (!closing && pmc_flush_logfile() != 0)
@@ -337,7 +337,7 @@ wait_log(void *parser, int kq, pmc_id_t id, pid_t pid, bool closing,
 			return (EPROTO);
 		if (ev.pl_type == PMCLOG_TYPE_CLOSELOG)
 			return (closing ? 0 : EPROTO);
-		ATF_REQUIRE(clock_gettime(CLOCK_MONOTONIC, &now) == 0);
+		ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_MONOTONIC, &now));
 		if (timespeccmp(&now, &deadline, >=))
 			return (ETIMEDOUT);
 		timespecsub(&deadline, &now, &left);

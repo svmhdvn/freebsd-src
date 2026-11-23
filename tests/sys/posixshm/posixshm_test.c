@@ -2205,13 +2205,13 @@ set_keys(void)
 	int error;
 
 	error = x86_pkru_set_perm(KEY_RW, 1, 1);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	error = x86_pkru_set_perm(KEY_RO, 1, 0);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	error = x86_pkru_set_perm(KEY_WO, 0, 1);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	error = x86_pkru_set_perm(KEY_NO, 0, 0);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 }
 
 static void
@@ -2230,8 +2230,8 @@ try_read(volatile uint64_t *p, uint64_t *outp)
 		return (true);
 	} else {
 		atomic_signal_fence(memory_order_relaxed);
-		ATF_REQUIRE(faultsig == SIGSEGV);
-		ATF_REQUIRE(faultaddr == p);
+		ATF_REQUIRE_INTEQ(SIGSEGV, faultsig);
+		ATF_REQUIRE_EQ(p, faultaddr);
 		set_keys(); /* PKRU is not restored by siglongjmp? */
 		return (false);
 	}
@@ -2245,8 +2245,8 @@ try_write(volatile uint64_t *p, uint64_t val)
 		return (true);
 	} else {
 		atomic_signal_fence(memory_order_relaxed);
-		ATF_REQUIRE(faultsig == SIGSEGV);
-		ATF_REQUIRE(faultaddr == p);
+		ATF_REQUIRE_INTEQ(SIGSEGV, faultsig);
+		ATF_REQUIRE_EQ(p, faultaddr);
 		set_keys(); /* PKRU is not restored by siglongjmp? */
 		return (false);
 	}

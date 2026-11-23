@@ -1213,8 +1213,8 @@ sending_thread(void *arg)
 			eor++;
 		} else
 			flags = 0;
-		ATF_REQUIRE(send(params->sock, &params->sendbuf[off], len,
-		    flags) == len);
+		ATF_REQUIRE_INTEQ(len,
+				  send(params->sock, &params->sendbuf[off], len, flags));
 		off += len;
 #ifdef DEBUG
 		printf("send %zd%s\n", off, flags ? " EOR" : "");
@@ -1349,9 +1349,10 @@ peek_race_peeker(void *args)
 		ssize_t rcvd;
 
 		while ((rcvd = recv(fd, buf, sizeof(buf),
-		    MSG_PEEK | MSG_DONTWAIT)) == -1)
-			ATF_REQUIRE(errno == EAGAIN);
-		ATF_REQUIRE(rcvd == PEEK_RACE_SIZE);
+		    MSG_PEEK | MSG_DONTWAIT)) == -1) {
+			ATF_REQUIRE_INTEQ(EAGAIN, errno);
+		}
+		ATF_REQUIRE_INTEQ(PEEK_RACE_SIZE, rcvd);
 
 		ATF_REQUIRE_EQ(PEEK_RACE_SIZE,
 		    recv(fd, buf, sizeof(buf), 0));

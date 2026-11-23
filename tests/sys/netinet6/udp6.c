@@ -45,7 +45,7 @@ connectedsock(void)
 	int s;
 
 	ATF_REQUIRE((s = socket(AF_INET6, SOCK_DGRAM, 0)) >= 0);
-	ATF_REQUIRE(connect(s, (struct sockaddr *)&sa, sizeof(sa)) == 0);
+	ATF_REQUIRE_INTEQ(0, connect(s, (struct sockaddr *)&sa, sizeof(sa)));
 	return (s);
 }
 
@@ -55,7 +55,8 @@ REQUIRE_SO_ERROR(int s, int expected)
 	socklen_t len = sizeof(int);
 	int error;
 
-	ATF_REQUIRE(getsockopt(s, SOL_SOCKET, SO_ERROR, &error, &len) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  getsockopt(s, SOL_SOCKET, SO_ERROR, &error, &len));
 	ATF_REQUIRE_MSG(error == expected,
 	    "SO_ERROR: got %d (%s), expected %d (%s)",
 	    error, strerror(error), expected, strerror(expected));

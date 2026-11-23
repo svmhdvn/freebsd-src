@@ -48,8 +48,9 @@ bcastsock(void)
 	int s;
 
 	ATF_REQUIRE((s = socket(PF_INET, SOCK_DGRAM, 0)) > 0);
-	ATF_REQUIRE(setsockopt(s, SOL_SOCKET, SO_BROADCAST, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s, SOL_SOCKET, SO_BROADCAST, &(int){
+				1,
+	    }, sizeof(int)));
 	return (s);
 }
 
@@ -63,7 +64,7 @@ bcastecho(int s, struct sockaddr_in *to, int r)
 	ATF_REQUIRE_MSG(sendto(s, buf, sizeof(buf), 0, (struct sockaddr *)to,
 	    sizeof(*to)) == sizeof(buf), "sending of broadcast failed: %d",
 	    errno);
-	ATF_REQUIRE(recv(r, rbuf, sizeof(rbuf), 0) == sizeof(rbuf));
+	ATF_REQUIRE_INTEQ(sizeof(rbuf), recv(r, rbuf, sizeof(rbuf), 0));
 	ATF_REQUIRE_MSG(memcmp(buf, rbuf, sizeof(buf)) == 0,
 	    "failed to receive own broadcast");
 }
@@ -75,7 +76,7 @@ firstbcast(struct in_addr *out)
 	struct ifaddrs *ifa0, *ifa;
 	struct sockaddr_in sin;
 
-	ATF_REQUIRE(getifaddrs(&ifa0) == 0);
+	ATF_REQUIRE_INTEQ(0, getifaddrs(&ifa0));
 	for (ifa = ifa0; ifa != NULL; ifa = ifa->ifa_next)
 		if (ifa->ifa_addr->sa_family == AF_INET &&
 		    (ifa->ifa_flags & IFF_BROADCAST))

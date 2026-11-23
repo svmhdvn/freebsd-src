@@ -50,10 +50,10 @@ udp_socketpair(int *s)
 
 	ATF_REQUIRE((b = socket(PF_INET, SOCK_DGRAM, 0)) > 0);
 	ATF_REQUIRE((c = socket(PF_INET, SOCK_DGRAM, 0)) > 0);
-	ATF_REQUIRE(bind(b, (struct sockaddr *)&sin, sizeof(sin)) == 0);
-	ATF_REQUIRE(getsockname(b, (struct sockaddr *)&sin, &slen) == 0);
+	ATF_REQUIRE_INTEQ(0, bind(b, (struct sockaddr *)&sin, sizeof(sin)));
+	ATF_REQUIRE_INTEQ(0, getsockname(b, (struct sockaddr *)&sin, &slen));
 	sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-	ATF_REQUIRE(connect(c, (struct sockaddr *)&sin, sizeof(sin)) == 0);
+	ATF_REQUIRE_INTEQ(0, connect(c, (struct sockaddr *)&sin, sizeof(sin)));
 
 	s[0] = b;
 	s[1] = c;

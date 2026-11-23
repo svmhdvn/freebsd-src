@@ -40,17 +40,19 @@ listensock(struct sockaddr_in *sin)
 
 	ATF_REQUIRE((l = socket(PF_INET, SOCK_STREAM, 0)) > 0);
 	ATF_REQUIRE(fcntl(l, F_SETFL, O_NONBLOCK) != -1);
-	ATF_REQUIRE(setsockopt(l, SOL_SOCKET, SO_REUSEADDR, &(socklen_t){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(l, SOL_SOCKET, SO_REUSEADDR, &(socklen_t){
+				1,
+	    }, sizeof(int)));
 	*sin = (struct sockaddr_in){
 		.sin_len = sizeof(sin),
 		.sin_family = AF_INET,
 		.sin_addr.s_addr = htonl(INADDR_LOOPBACK),
 	};
-	ATF_REQUIRE(bind(l, (struct sockaddr *)sin, sizeof(*sin)) == 0);
-	ATF_REQUIRE(getsockname(l, (struct sockaddr *)sin,
-	    &(socklen_t){ sizeof(*sin) }) == 0);
-	ATF_REQUIRE(listen(l, -1) == 0);
+	ATF_REQUIRE_INTEQ(0, bind(l, (struct sockaddr *)sin, sizeof(*sin)));
+	ATF_REQUIRE_INTEQ(0, getsockname(l, (struct sockaddr *)sin, &(socklen_t){
+				sizeof(*sin),
+	    }));
+	ATF_REQUIRE_INTEQ(0, listen(l, -1));
 
 	return (l);
 }
@@ -61,7 +63,7 @@ clientsock(struct sockaddr_in *sin)
 	int s;
 
 	ATF_REQUIRE((s = socket(PF_INET, SOCK_STREAM, 0)) > 0);
-	ATF_REQUIRE(connect(s, (struct sockaddr *)sin, sizeof(*sin)) == 0);
+	ATF_REQUIRE_INTEQ(0, connect(s, (struct sockaddr *)sin, sizeof(*sin)));
 
 	return (s);
 }

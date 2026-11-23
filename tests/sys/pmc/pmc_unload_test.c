@@ -67,7 +67,7 @@ use_hwpmc(void)
 			_exit(2);
 		_exit(0);
 	}
-	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE_INTEQ(pid, waitpid(pid, &status, 0));
 	ATF_REQUIRE_MSG(WIFEXITED(status) && WEXITSTATUS(status) == 0,
 	    "using hwpmc failed in the child (status %#x)", status);
 }

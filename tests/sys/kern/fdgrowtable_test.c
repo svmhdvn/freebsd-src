@@ -122,7 +122,7 @@ read_kinfo(kvm_t *kd)
 	int procs_found;
 
 	ATF_REQUIRE((kp = kvm_getprocs(kd, KERN_PROC_PID, (int) getpid(), &procs_found)) != NULL);
-	ATF_REQUIRE(procs_found == 1);
+	ATF_REQUIRE_INTEQ(1, procs_found);
 
 	return (kp);
 }

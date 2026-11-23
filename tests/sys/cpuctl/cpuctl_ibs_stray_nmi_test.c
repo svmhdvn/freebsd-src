@@ -178,8 +178,8 @@ toggle(const char *unit, uint32_t msr, uint64_t enable)
 
 	CPU_ZERO(&set);
 	CPU_SET(0, &set);
-	ATF_REQUIRE(cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(set), &set) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(set), &set));
 	fd = setup();
 	set_panic_on_nmi(0);
 

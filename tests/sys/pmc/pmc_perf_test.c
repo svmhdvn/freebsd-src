@@ -52,14 +52,14 @@ perf_setup(void)
 	if (perf_classinfo() == NULL)
 		atf_tc_skip("hwpmc does not expose the PERF class");
 
-	ATF_REQUIRE(cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	cpu = CPU_FFS(&mask) - 1;
 	ATF_REQUIRE(cpu >= 0);
 	CPU_ZERO(&mask);
 	CPU_SET(cpu, &mask);
-	ATF_REQUIRE(cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	return (cpu);
 }
 
@@ -72,7 +72,7 @@ perf_has_row(int cpu, const char *name)
 
 	n = pmc_npmc(cpu);
 	ATF_REQUIRE(n >= 0);
-	ATF_REQUIRE(pmc_pmcinfo(cpu, &info) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_pmcinfo(cpu, &info));
 	found = false;
 	for (i = 0; i < n; i++)
 		if (info->pm_pmcs[i].pm_class == PMC_CLASS_PERF &&
@@ -113,20 +113,20 @@ check_counter(const char *row, const char *name, const char *alias)
 		    &id, 0) == 0, "pmc_allocate(%s) failed: %s", names[i],
 		    strerror(errno));
 		ATF_CHECK_EQ(PMC_ID_TO_CLASS(id), PMC_CLASS_PERF);
-		ATF_REQUIRE(pmc_read(id, &before) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_read(id, &before));
 		ATF_CHECK_MSG(before > previous, "%s went back across the "
 		    "release: %ju, then %ju", row, (uintmax_t)previous,
 		    (uintmax_t)before);
-		ATF_REQUIRE(pmc_start(id) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_start(id));
 		work();
-		ATF_REQUIRE(pmc_read(id, &running) == 0);
-		ATF_REQUIRE(pmc_stop(id) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_read(id, &running));
+		ATF_REQUIRE_INTEQ(0, pmc_stop(id));
 		work();
-		ATF_REQUIRE(pmc_read(id, &stopped) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_read(id, &stopped));
 		ATF_CHECK_MSG(running > before && stopped > running,
 		    "%s did not advance: %ju, %ju started, %ju stopped", row,
 		    (uintmax_t)before, (uintmax_t)running, (uintmax_t)stopped);
-		ATF_REQUIRE(pmc_release(id) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_release(id));
 		errno = 0;
 		ATF_CHECK_MSG(pmc_read(id, &before) == -1 && errno == ESRCH,
 		    "reading the released %s id: errno %d", row, errno);

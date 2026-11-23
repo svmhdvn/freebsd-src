@@ -40,9 +40,9 @@ hellocheck(int wr, int rd)
 {
 	char sbuf[] = "Hello, peer!", rbuf[sizeof(sbuf)];
 
-	ATF_REQUIRE(send(wr, sbuf, sizeof(sbuf), 0) == sizeof(sbuf));
-	ATF_REQUIRE(recv(rd, rbuf, sizeof(rbuf), 0) == sizeof(sbuf));
-	ATF_REQUIRE(strcmp(sbuf, rbuf) == 0);
+	ATF_REQUIRE_INTEQ(sizeof(sbuf), send(wr, sbuf, sizeof(sbuf), 0));
+	ATF_REQUIRE_INTEQ(sizeof(sbuf), recv(rd, rbuf, sizeof(rbuf), 0));
+	ATF_REQUIRE_INTEQ(0, strcmp(sbuf, rbuf));
 }
 
 #define	OURHOOK	"ks"

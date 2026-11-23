@@ -190,8 +190,8 @@ run_target(const struct exec_target *t, enum exec_via via, int inspect,
 	char token;
 	int gopipe[2], inpipe[2], status;
 
-	ATF_REQUIRE(pipe(gopipe) == 0);
-	ATF_REQUIRE(pipe(inpipe) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe(gopipe));
+	ATF_REQUIRE_INTEQ(0, pipe(inpipe));
 	ATF_REQUIRE((target = fork()) >= 0);
 
 	if (target == 0) {
@@ -231,10 +231,10 @@ run_target(const struct exec_target *t, enum exec_via via, int inspect,
 
 	ATF_REQUIRE_MSG(pmc_attach(id, target) == 0, "pmc_attach: %s",
 	    strerror(errno));
-	ATF_REQUIRE(pmc_start(id) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_start(id));
 
 	/* Into the exec. */
-	ATF_REQUIRE(write(gopipe[1], "g", 1) == 1);
+	ATF_REQUIRE_INTEQ(1, write(gopipe[1], "g", 1));
 	(void)close(gopipe[1]);
 
 	if (via == VIA_TRACED) {
@@ -245,7 +245,7 @@ run_target(const struct exec_target *t, enum exec_via via, int inspect,
 		 * was already taken at exec time, so from here the target
 		 * runs as an ordinary blocked process.
 		 */
-		ATF_REQUIRE(waitpid(target, &status, 0) == target);
+		ATF_REQUIRE_INTEQ(target, waitpid(target, &status, 0));
 		ATF_REQUIRE_MSG(WIFSTOPPED(status),
 		    "traced target did not stop at exec (status 0x%x)", status);
 		ATF_REQUIRE_MSG(ptrace(PT_DETACH, target, (caddr_t)1, 0) == 0,

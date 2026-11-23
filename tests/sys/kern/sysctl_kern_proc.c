@@ -35,7 +35,8 @@ sysctl_kern_proc_all(int cmd)
 	size_t sz;
 
 	sz = sizeof(pid_max);
-	ATF_REQUIRE(sysctlbyname("kern.pid_max", &pid_max, &sz, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.pid_max", &pid_max, &sz, NULL, 0));
 
 	mib[0] = CTL_KERN;
 	mib[1] = KERN_PROC;

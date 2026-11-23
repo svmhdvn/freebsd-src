@@ -68,7 +68,7 @@ wait_for_timerfd(int timerfd)
 {
 	struct pollfd pfd = { .fd = timerfd, .events = POLLIN };
 
-	ATF_REQUIRE(poll(&pfd, 1, -1) == 1);
+	ATF_REQUIRE_INTEQ(1, poll(&pfd, 1, -1));
 
 	uint64_t timeouts;
 	ssize_t r = read(timerfd, &timeouts, sizeof(timeouts));
@@ -999,7 +999,7 @@ clock_settime_or_skip_test(clockid_t clockid, struct timespec const *ts)
 	if (r < 0 && errno == EPERM) {
 		atf_tc_skip("root required");
 	}
-	ATF_REQUIRE(r == 0);
+	ATF_REQUIRE_INTEQ(0, r);
 }
 
 ATF_TC_WITHOUT_HEAD(timerfd_root__zero_read_on_abs_realtime);
@@ -1225,7 +1225,9 @@ clock_change_thread(void *arg)
 	clock_settime_or_skip_test(CLOCK_REALTIME, &current_time);
 
 	current_time.tv_sec += 2;
-	ATF_REQUIRE(nanosleep(&(struct timespec) { .tv_sec = 2 }, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, nanosleep(&(struct timespec){
+				.tv_sec = 2,
+			}, NULL));
 
 	fprintf(stderr, "clock change\n");
 	clock_settime_or_skip_test(CLOCK_REALTIME, &current_time);

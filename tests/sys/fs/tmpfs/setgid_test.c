@@ -48,7 +48,7 @@ mount_tmpfs(void)
 	iov = NULL;
 	iovlen = 0;
 
-	ATF_REQUIRE(mkdir("mnt", 0755) == 0);
+	ATF_REQUIRE_INTEQ(0, mkdir("mnt", 0755));
 	build_iovec(&iov, &iovlen, "fstype", __DECONST(char *, "tmpfs"),
 	    (size_t)-1);
 	build_iovec(&iov, &iovlen, "fspath", __DECONST(char *, "mnt"),
@@ -60,9 +60,9 @@ mount_tmpfs(void)
 	    errmsg[0] != '\0' ? errmsg : strerror(errno));
 	free_iovec(&iov, &iovlen);
 
-	ATF_REQUIRE(mkdir("mnt/dir", 0777) == 0);
-	ATF_REQUIRE(chown("mnt/dir", 0, DIR_GID) == 0);
-	ATF_REQUIRE(chmod("mnt/dir", 0777) == 0);
+	ATF_REQUIRE_INTEQ(0, mkdir("mnt/dir", 0777));
+	ATF_REQUIRE_INTEQ(0, chown("mnt/dir", 0, DIR_GID));
+	ATF_REQUIRE_INTEQ(0, chmod("mnt/dir", 0777));
 }
 
 static void
@@ -109,12 +109,12 @@ create_setgid(enum nodetype type, uid_t uid, gid_t gid, const gid_t *groups,
 		}
 		_exit(0);
 	}
-	ATF_REQUIRE(waitpid(pid, &status, 0) == pid);
+	ATF_REQUIRE_INTEQ(pid, waitpid(pid, &status, 0));
 	ATF_REQUIRE_MSG(WIFEXITED(status), "status %#x", status);
 	ATF_REQUIRE_MSG(WEXITSTATUS(status) == 0, "child failed: %d",
 	    WEXITSTATUS(status));
 
-	ATF_REQUIRE(stat("mnt/dir/a", &sb) == 0);
+	ATF_REQUIRE_INTEQ(0, stat("mnt/dir/a", &sb));
 	ATF_REQUIRE_EQ(uid, sb.st_uid);
 	ATF_REQUIRE_EQ(DIR_GID, sb.st_gid);
 	return ((sb.st_mode & S_ISGID) != 0);

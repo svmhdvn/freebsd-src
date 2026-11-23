@@ -1784,8 +1784,8 @@ ATF_TC_BODY(ptrace__ptrace_exec_disable, tc)
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	events = 0;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 
 	REQUIRE_EQ(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0), 0);
 
@@ -1819,8 +1819,8 @@ ATF_TC_BODY(ptrace__ptrace_exec_enable, tc)
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	events = PTRACE_EXEC;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 
 	REQUIRE_EQ(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0), 0);
 
@@ -1865,22 +1865,22 @@ ATF_TC_BODY(ptrace__event_mask, tc)
 
 	/* PT_FOLLOW_FORK should toggle the state of PTRACE_FORK. */
 	ATF_REQUIRE(ptrace(PT_FOLLOW_FORK, fpid, NULL, 1) != -1);
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	ATF_REQUIRE(events & PTRACE_FORK);
 	ATF_REQUIRE(ptrace(PT_FOLLOW_FORK, fpid, NULL, 0) != -1);
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	ATF_REQUIRE(!(events & PTRACE_FORK));
 
 	/* PT_LWP_EVENTS should toggle the state of PTRACE_LWP. */
 	ATF_REQUIRE(ptrace(PT_LWP_EVENTS, fpid, NULL, 1) != -1);
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	ATF_REQUIRE(events & PTRACE_LWP);
 	ATF_REQUIRE(ptrace(PT_LWP_EVENTS, fpid, NULL, 0) != -1);
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	ATF_REQUIRE(!(events & PTRACE_LWP));
 
 	REQUIRE_EQ(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0), 0);
@@ -1917,11 +1917,11 @@ ATF_TC_BODY(ptrace__ptrace_vfork, tc)
 	ATF_REQUIRE(WIFSTOPPED(status));
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	events |= PTRACE_VFORK;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	
 	/* Continue the child ignoring the SIGSTOP. */
 	ATF_REQUIRE(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0) != -1);
@@ -1968,11 +1968,11 @@ ATF_TC_BODY(ptrace__ptrace_vfork_follow, tc)
 	ATF_REQUIRE(WIFSTOPPED(status));
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, children[0], (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, children[0], (caddr_t)&events, sizeof(events)));
 	events |= PTRACE_FORK | PTRACE_VFORK;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, children[0], (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, children[0], (caddr_t)&events, sizeof(events)));
 
 	/* Continue the child ignoring the SIGSTOP. */
 	ATF_REQUIRE(ptrace(PT_CONTINUE, children[0], (caddr_t)1, 0) != -1);
@@ -2497,8 +2497,8 @@ ATF_TC_BODY(ptrace__PT_KILL_with_signal_full_sigqueue, tc)
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	len = sizeof(max_pending_per_proc);
-	ATF_REQUIRE(sysctlbyname("kern.sigqueue.max_pending_per_proc",
-	    &max_pending_per_proc, &len, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.sigqueue.max_pending_per_proc", &max_pending_per_proc, &len, NULL, 0));
 
 	/* Fill the signal queue. */
 	for (i = 0; i < max_pending_per_proc; ++i)
@@ -2702,8 +2702,8 @@ ATF_TC_BODY(ptrace__PT_CONTINUE_with_signal_full_sigqueue, tc)
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	len = sizeof(max_pending_per_proc);
-	ATF_REQUIRE(sysctlbyname("kern.sigqueue.max_pending_per_proc",
-	    &max_pending_per_proc, &len, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.sigqueue.max_pending_per_proc", &max_pending_per_proc, &len, NULL, 0));
 
 	/* Fill the signal queue. */
 	for (i = 0; i < max_pending_per_proc; ++i)
@@ -2793,8 +2793,8 @@ ATF_TC_BODY(ptrace__PT_CONTINUE_with_signal_masked_full_sigqueue, tc)
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	len = sizeof(max_pending_per_proc);
-	ATF_REQUIRE(sysctlbyname("kern.sigqueue.max_pending_per_proc",
-	    &max_pending_per_proc, &len, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.sigqueue.max_pending_per_proc", &max_pending_per_proc, &len, NULL, 0));
 
 	/* Fill the signal queue. */
 	for (i = 0; i < max_pending_per_proc; ++i)
@@ -3430,17 +3430,17 @@ ATF_TC_BODY(ptrace__PT_REGSET, tc)
 	vec.iov_len = 0;
 	ATF_REQUIRE(ptrace(PT_GETREGSET, wpid, (caddr_t)&vec, NT_PRSTATUS) !=
 	    -1);
-	ATF_REQUIRE(vec.iov_len == sizeof(prstatus));
-	ATF_REQUIRE(vec.iov_base == NULL);
+	ATF_REQUIRE_INTEQ(sizeof(prstatus), vec.iov_len);
+	ATF_REQUIRE_EQ(NULL, vec.iov_base);
 
 	/* Read the registers. */
 	memset(&prstatus, 0, sizeof(prstatus));
 	vec.iov_base = &prstatus;
 	ATF_REQUIRE(ptrace(PT_GETREGSET, wpid, (caddr_t)&vec, NT_PRSTATUS) !=
 	    -1);
-	ATF_REQUIRE(vec.iov_len == sizeof(prstatus));
-	ATF_REQUIRE(vec.iov_base == &prstatus);
-	ATF_REQUIRE(prstatus.pr_statussz == sizeof(prstatus));
+	ATF_REQUIRE_INTEQ(sizeof(prstatus), vec.iov_len);
+	ATF_REQUIRE_EQ(&prstatus, vec.iov_base);
+	ATF_REQUIRE_INTEQ(sizeof(prstatus), prstatus.pr_statussz);
 
 	/* Write the registers back. */
 	ATF_REQUIRE(ptrace(PT_SETREGSET, wpid, (caddr_t)&vec, NT_PRSTATUS) !=
@@ -3641,8 +3641,8 @@ ATF_TC_BODY(ptrace__event_mask_sigkill_discard, tc)
 
 	/* Set several unobtrusive event bits. */
 	event_mask = PTRACE_EXEC | PTRACE_FORK | PTRACE_LWP;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, wpid, (caddr_t)&event_mask,
-	    sizeof(event_mask)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, wpid, (caddr_t)&event_mask, sizeof(event_mask)));
 
 	/* Send a SIGKILL without using ptrace. */
 	REQUIRE_EQ(kill(fpid, SIGKILL), 0);
@@ -3671,8 +3671,8 @@ ATF_TC_BODY(ptrace__event_mask_sigkill_discard, tc)
 
 	/* Check the current event mask. It should not have changed. */
 	new_event_mask = 0;
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, wpid, (caddr_t)&new_event_mask,
-	    sizeof(new_event_mask)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, wpid, (caddr_t)&new_event_mask, sizeof(new_event_mask)));
 	REQUIRE_EQ(event_mask, new_event_mask);
 
 	/* Continue the child to let it exit. */
@@ -3714,8 +3714,8 @@ ATF_TC_BODY(ptrace__PT_ATTACH_with_SBDRY_thread, tc)
 	int error, fd, i, status;
 
 	REQUIRE_EQ(pthread_barrierattr_init(&battr), 0);
-	ATF_REQUIRE(pthread_barrierattr_setpshared(&battr,
-	    PTHREAD_PROCESS_SHARED) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  pthread_barrierattr_setpshared(&battr, PTHREAD_PROCESS_SHARED));
 	REQUIRE_EQ(pthread_barrier_init(&barrier, &battr, 2), 0);
 
 	(void)snprintf(tmpfile, sizeof(tmpfile), "./ptrace.XXXXXX");
@@ -4207,11 +4207,11 @@ ATF_TC_BODY(ptrace__PT_LWPINFO_stale_siginfo, tc)
 	REQUIRE_EQ((pl.pl_flags & PL_FLAG_SI), 0);
 
 	/* Disable syscall tracing and continue the child to let it exit. */
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	events &= ~PTRACE_SYSCALL;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	REQUIRE_EQ(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0), 0);
 
 	/* The last event should be for the child process's exit. */
@@ -4364,11 +4364,11 @@ ATF_TC_BODY(ptrace__syscall_args, tc)
 	REQUIRE_EQ(psr.sr_error, EBADF);
 
 	/* Disable syscall tracing and continue the child to let it exit. */
-	ATF_REQUIRE(ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_GET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	events &= ~PTRACE_SYSCALL;
-	ATF_REQUIRE(ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events,
-	    sizeof(events)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  ptrace(PT_SET_EVENT_MASK, fpid, (caddr_t)&events, sizeof(events)));
 	REQUIRE_EQ(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0), 0);
 
 	/* The last event should be for the child process's exit. */
@@ -4407,24 +4407,24 @@ ATF_TC_BODY(ptrace__syscall_args_anywhere, tc)
 	/* Give the debuggee some time to go to sleep. */
 	sleep(2);
 	error = ptrace(PT_ATTACH, debuggee, 0, 0);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	wpid = waitpid(debuggee, &status, 0);
 	REQUIRE_EQ(wpid, debuggee);
 	ATF_REQUIRE(WIFSTOPPED(status));
 	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
 
 	error = ptrace(PT_LWPINFO, debuggee, (caddr_t)&lwpi, sizeof(lwpi));
-	ATF_REQUIRE(error == 0);
-	ATF_REQUIRE(lwpi.pl_syscall_code == SYS_nanosleep);
-	ATF_REQUIRE(lwpi.pl_syscall_narg == 2);
+	ATF_REQUIRE_INTEQ(0, error);
+	ATF_REQUIRE_INTEQ(SYS_nanosleep, lwpi.pl_syscall_code);
+	ATF_REQUIRE_INTEQ(2, lwpi.pl_syscall_narg);
 	error = ptrace(PT_GET_SC_ARGS, debuggee, (caddr_t)&args[0],
 	    lwpi.pl_syscall_narg * sizeof(register_t));
-	ATF_REQUIRE(error == 0);
-	ATF_REQUIRE(args[0] == (register_t)&rqt);
-	ATF_REQUIRE(args[1] == 0);
+	ATF_REQUIRE_INTEQ(0, error);
+	ATF_REQUIRE_INTEQ((register_t)&rqt, args[0]);
+	ATF_REQUIRE_INTEQ(0, args[1]);
 
 	error = ptrace(PT_DETACH, debuggee, 0, 0);
-	ATF_REQUIRE(error == 0);
+	ATF_REQUIRE_INTEQ(0, error);
 	kill(SIGKILL, debuggee);
 }
 
@@ -4944,7 +4944,8 @@ ATF_TC_BODY(ptrace__PT_SC_REMOTE_execve, tc)
 		mib[2] = KERN_PROC_PID;
 		mib[3] = fpid;
 		len = sizeof(kp);
-		ATF_REQUIRE(sysctl(mib, nitems(mib), &kp, &len, NULL, 0) == 0);
+		ATF_REQUIRE_INTEQ(0,
+				  sysctl(mib, nitems(mib), &kp, &len, NULL, 0));
 		ATF_REQUIRE_STREQ(kp.ki_comm, "ping");
 	}
 
@@ -5206,8 +5207,8 @@ ATF_TC_BODY(ptrace__PT_ATTACH_no_EINTR, tc)
 	ATF_REQUIRE(WIFEXITED(status));
 	REQUIRE_EQ(WEXITSTATUS(status), 0);
 
-	ATF_REQUIRE(shm->nanosleep_res == 0);
-	ATF_REQUIRE(shm->nanosleep_errno == 0);
+	ATF_REQUIRE_INTEQ(0, shm->nanosleep_res);
+	ATF_REQUIRE_INTEQ(0, shm->nanosleep_errno);
 	ATF_REQUIRE(timespeccmp(&shm->sleep_time, &ten_sec, >=));
 	ATF_REQUIRE(timespeccmp(&shm->sleep_time, &twelve_sec, <=));
 }

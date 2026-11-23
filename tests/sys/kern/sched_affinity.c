@@ -23,7 +23,8 @@ support_getcpus(void)
 	uint32_t val;
 	size_t sz = sizeof(val);
 
-	ATF_REQUIRE(sysctlbyname("kern.smp.cpus", &val, &sz, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.smp.cpus", &val, &sz, NULL, 0));
 	return (val);
 }
 
@@ -33,7 +34,8 @@ support_getmaxcpus(void)
 	uint32_t val;
 	size_t sz = sizeof(val);
 
-	ATF_REQUIRE(sysctlbyname("kern.smp.maxcpus", &val, &sz, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("kern.smp.maxcpus", &val, &sz, NULL, 0));
 	return (val);
 }
 
@@ -58,7 +60,7 @@ support_getmaxcpuid(void)
 		}
 		CPU_FREE(set);
 	}
-	ATF_REQUIRE(rv == 0);
+	ATF_REQUIRE_INTEQ(0, rv);
 	return (id);
 }
 

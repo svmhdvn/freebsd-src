@@ -36,25 +36,25 @@ sigsys_test(int knob)
 	memset(&sa, 0, sizeof(sa));
 	sa.sa_sigaction = sigsys_handler;
 	sa.sa_flags = SA_SIGINFO;
-	ATF_REQUIRE(sigaction(SIGSYS, &sa, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigaction(SIGSYS, &sa, NULL));
 
-	ATF_REQUIRE(syscall(273) == -1);	/* reserved */
+	ATF_REQUIRE_INTEQ(-1, syscall(273));	/* reserved */
 	ATF_CHECK_ERRNO(ENOSYS, true);
 	atomic_signal_fence(memory_order_seq_cst);
 	ATF_CHECK_EQ(1 * knob, sigsys_cnt);
 
-	ATF_REQUIRE(syscall(440) == -1);	/* SYS_kse_switchin */
+	ATF_REQUIRE_INTEQ(-1, syscall(440));	/* SYS_kse_switchin */
 	ATF_CHECK_ERRNO(ENOSYS, true);
 	atomic_signal_fence(memory_order_seq_cst);
 	ATF_CHECK_EQ(2 * knob, sigsys_cnt);
 
 	/* Hope this is enough for say next two months */
-	ATF_REQUIRE(syscall(3000000) == -1);
+	ATF_REQUIRE_INTEQ(-1, syscall(3000000));
 	ATF_CHECK_ERRNO(ENOSYS, true);
 	atomic_signal_fence(memory_order_seq_cst);
 	ATF_CHECK_EQ(3 * knob, sigsys_cnt);
 
-	ATF_REQUIRE(syscall(SYS_afs3_syscall) == -1);
+	ATF_REQUIRE_INTEQ(-1, syscall(SYS_afs3_syscall));
 	ATF_CHECK_ERRNO(ENOSYS, true);
 	atomic_signal_fence(memory_order_seq_cst);
 	ATF_CHECK_EQ(4 * knob, sigsys_cnt);
@@ -67,13 +67,14 @@ sysctlset(const char *name, int val)
 	int oldval;
 	char buf[80];
 
-	ATF_REQUIRE(sysctlbyname(name, &oldval, &oldlen, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0, sysctlbyname(name, &oldval, &oldlen, NULL, 0));
 
 	/* Store old %name in a symlink for cleanup */
 	snprintf(buf, sizeof(buf), "%d", oldval);
-	ATF_REQUIRE(symlink(buf, SAVEDVALUE) == 0);
+	ATF_REQUIRE_INTEQ(0, symlink(buf, SAVEDVALUE));
 
-	ATF_REQUIRE(sysctlbyname(name, NULL, NULL, &val, sizeof(val)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname(name, NULL, NULL, &val, sizeof(val)));
 }
 
 static void

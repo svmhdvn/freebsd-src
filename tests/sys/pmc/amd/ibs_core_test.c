@@ -63,10 +63,10 @@ spin(void)
 {
 	struct timespec end, now;
 
-	ATF_REQUIRE(clock_gettime(CLOCK_MONOTONIC, &end) == 0);
+	ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_MONOTONIC, &end));
 	end.tv_sec += PHASE_SECONDS;
 	do {
-		ATF_REQUIRE(clock_gettime(CLOCK_MONOTONIC, &now) == 0);
+		ATF_REQUIRE_INTEQ(0, clock_gettime(CLOCK_MONOTONIC, &now));
 	} while (now.tv_sec < end.tv_sec ||
 	    (now.tv_sec == end.tv_sec && now.tv_nsec < end.tv_nsec));
 }
@@ -86,7 +86,7 @@ wait_log_written(int fd)
 	stable = 0;
 	for (i = 0; i < 100 && stable < 5; i++) {
 		usleep(100000);
-		ATF_REQUIRE(fstat(fd, &st) == 0);
+		ATF_REQUIRE_INTEQ(0, fstat(fd, &st));
 		if (st.st_size == last)
 			stable++;
 		else
@@ -104,7 +104,7 @@ count_samples(int fd, pmc_id_t a, pmc_id_t b, uintmax_t *na, uintmax_t *nb)
 	void *log;
 
 	*na = *nb = 0;
-	ATF_REQUIRE(lseek(fd, 0, SEEK_SET) == 0);
+	ATF_REQUIRE_INTEQ(0, lseek(fd, 0, SEEK_SET));
 	log = pmclog_open(fd);
 	ATF_REQUIRE_MSG(log != NULL, "pmclog_open: %s", strerror(errno));
 	while (pmclog_read(log, &ev) == 0) {

@@ -268,7 +268,7 @@ listener(void *arg)
 		b = 'M';
 		n = write(cs, &b, sizeof(b));
 		ATF_REQUIRE_MSG(n >= 0, "write() failed: %s", strerror(errno));
-		ATF_REQUIRE(n == 1);
+		ATF_REQUIRE_INTEQ(1, n);
 
 		error = close(cs);
 		ATF_REQUIRE_MSG(error == 0 || errno == ECONNRESET,
@@ -297,8 +297,8 @@ connector(void *arg)
 		n = read(s, &b, sizeof(b));
 		ATF_REQUIRE_MSG(n >= 0, "read() failed: %s",
 		    strerror(errno));
-		ATF_REQUIRE(n == 1);
-		ATF_REQUIRE(b == 'M');
+		ATF_REQUIRE_INTEQ(1, n);
+		ATF_REQUIRE_INTEQ('M', b);
 		error = close(s);
 		ATF_REQUIRE_MSG(error == 0,
 		    "close() failed: %s", strerror(errno));

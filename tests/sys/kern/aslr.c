@@ -39,7 +39,7 @@ spawn_ping(const atf_tc_t *tc)
 	passwd = getpwnam(user);
 	ATF_REQUIRE(passwd != NULL);
 
-	ATF_REQUIRE(pipe2(io, O_CLOEXEC) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe2(io, O_CLOEXEC));
 	child = fork();
 	ATF_REQUIRE(child >= 0);
 	if (child == 0) {
@@ -55,9 +55,9 @@ spawn_ping(const atf_tc_t *tc)
 		execl("/sbin/ping", "ping", "-q", "127.0.0.1", NULL);
 		_exit(127);
 	}
-	ATF_REQUIRE(close(io[1]) == 0);
+	ATF_REQUIRE_INTEQ(0, close(io[1]));
 	ATF_REQUIRE(read(io[0], line, sizeof(line)) > 0);
-	ATF_REQUIRE(close(io[0]) == 0);
+	ATF_REQUIRE_INTEQ(0, close(io[0]));
 
 	return (child);
 }

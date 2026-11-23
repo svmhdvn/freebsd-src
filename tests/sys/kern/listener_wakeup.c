@@ -104,8 +104,8 @@ tcp_listen(void)
 	int s;
 
 	ATF_REQUIRE((s = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP)) != -1);
-	ATF_REQUIRE(bind(s, (struct sockaddr *)&sin, sizeof(sin)) == 0);
-	ATF_REQUIRE(listen(s, -1) == 0);
+	ATF_REQUIRE_INTEQ(0, bind(s, (struct sockaddr *)&sin, sizeof(sin)));
+	ATF_REQUIRE_INTEQ(0, listen(s, -1));
 
 	return (s);
 }
@@ -122,8 +122,8 @@ unix_listen(void)
 
 	ATF_REQUIRE((s = socket(PF_UNIX, SOCK_STREAM, 0)) != -1);
 	(void)unlink(sun.sun_path);
-	ATF_REQUIRE(bind(s, (struct sockaddr *)&sun, sizeof(sun)) == 0);
-	ATF_REQUIRE(listen(s, -1) == 0);
+	ATF_REQUIRE_INTEQ(0, bind(s, (struct sockaddr *)&sun, sizeof(sun)));
+	ATF_REQUIRE_INTEQ(0, listen(s, -1));
 
 	return (s);
 }
@@ -191,7 +191,7 @@ sleep_kqueue(int s)
 		else
 			error = 0;
 	}
-	ATF_REQUIRE(close(kq) == 0);
+	ATF_REQUIRE_INTEQ(0, close(kq));
 
 	return (error);
 }
@@ -239,33 +239,33 @@ run_tests(const struct proto *pr)
 			ATF_REQUIRE(fcntl(ctx.s, F_SETFL, O_NONBLOCK) != -1);
 
 		if (t->when == AFTER) {
-			ATF_REQUIRE(pthread_create(&tid, NULL,
-			    sleep_syscall_thread, &ctx) == 0);
+			ATF_REQUIRE_INTEQ(0,
+					  pthread_create(&tid, NULL, sleep_syscall_thread, &ctx));
 			usleep(100000);
 		}
 
 		switch (t->wakeup) {
 		case WAKEUP_SHUTDOWN:
-			ATF_REQUIRE(shutdown(ctx.s, SHUT_RDWR) == -1);
-			ATF_REQUIRE(errno == ENOTCONN);
+			ATF_REQUIRE_INTEQ(-1, shutdown(ctx.s, SHUT_RDWR));
+			ATF_REQUIRE_INTEQ(ENOTCONN, errno);
 			break;
 		case WAKEUP_CLOSE:
-			ATF_REQUIRE(close(ctx.s) == 0);
+			ATF_REQUIRE_INTEQ(0, close(ctx.s));
 			break;
 		}
 
 		if (t->when == BEFORE) {
-			ATF_REQUIRE(pthread_create(&tid, NULL,
-			    sleep_syscall_thread, &ctx) == 0);
+			ATF_REQUIRE_INTEQ(0,
+					  pthread_create(&tid, NULL, sleep_syscall_thread, &ctx));
 			usleep(100000);
 		}
 
 		clock_gettime(CLOCK_REALTIME, &ts);
 		ts.tv_sec++;
 		if ((error = pthread_timedjoin_np(tid, NULL, &ts)) != 0) {
-			ATF_REQUIRE(pthread_cancel(tid) == 0);
-			ATF_REQUIRE(error == ETIMEDOUT);
-			ATF_REQUIRE(ctx.result == ETIMEDOUT);
+			ATF_REQUIRE_INTEQ(0, pthread_cancel(tid));
+			ATF_REQUIRE_INTEQ(ETIMEDOUT, error);
+			ATF_REQUIRE_INTEQ(ETIMEDOUT, ctx.result);
 		}
 
 		ATF_REQUIRE_MSG(ctx.result == t->result,
@@ -273,8 +273,9 @@ run_tests(const struct proto *pr)
 		    "expected %d, got %d", pr->name, t->sleep, t->wakeup,
 		    t->nonblock, t->result, ctx.result);
 
-		if (t->wakeup == WAKEUP_SHUTDOWN)
-			ATF_REQUIRE(close(ctx.s) == 0);
+		if (t->wakeup == WAKEUP_SHUTDOWN) {
+			ATF_REQUIRE_INTEQ(0, close(ctx.s));
+		}
 	}
 }
 

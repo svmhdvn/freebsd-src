@@ -35,14 +35,14 @@ setup(void)
 		atf_tc_skip("hwpmc(4) is not loaded: %s", strerror(errno));
 
 	/* RDPMC reads this CPU's counter; stay on one CPU. */
-	ATF_REQUIRE(cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	cpu = CPU_FFS(&mask) - 1;
 	ATF_REQUIRE(cpu >= 0);
 	CPU_ZERO(&mask);
 	CPU_SET(cpu, &mask);
-	ATF_REQUIRE(cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_setaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 }
 
 static pmc_id_t

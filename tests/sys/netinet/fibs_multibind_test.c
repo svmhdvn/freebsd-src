@@ -222,7 +222,7 @@ per_fib_listening_socket(int domain, int type, const atf_tc_t *tc __unused)
 	socklen_t sslen;
 	int cs1, cs2, error, fib1, fib2, ls1, ls2, ns;
 
-	ATF_REQUIRE(type == SOCK_STREAM);
+	ATF_REQUIRE_INTEQ(SOCK_STREAM, type);
 	ATF_REQUIRE(domain == PF_INET || domain == PF_INET6);
 	require_fibs_multibind(type, 2);
 
@@ -335,7 +335,7 @@ per_fib_dgram_socket(int domain, int type, const atf_tc_t *tc __unused)
 	int error, cs1, cs2, fib1, fib2, ss1, ss2;
 	char b;
 
-	ATF_REQUIRE(type == SOCK_DGRAM);
+	ATF_REQUIRE_INTEQ(SOCK_DGRAM, type);
 	ATF_REQUIRE(domain == PF_INET || domain == PF_INET6);
 	require_fibs_multibind(type, 2);
 
@@ -370,8 +370,8 @@ per_fib_dgram_socket(int domain, int type, const atf_tc_t *tc __unused)
 	n = sendto(cs1, &b, sizeof(b), 0, (struct sockaddr *)&ss, sslen);
 	ATF_REQUIRE_MSG(n == 1, "sendto failed: %s", strerror(errno));
 	n = recv(ss1, &b, sizeof(b), 0);
-	ATF_REQUIRE(n == 1);
-	ATF_REQUIRE(b == 42);
+	ATF_REQUIRE_INTEQ(1, n);
+	ATF_REQUIRE_INTEQ(42, b);
 
 	/* If we send a byte from cs2, it should not be received by ss1. */
 	b = 42;
@@ -389,15 +389,15 @@ per_fib_dgram_socket(int domain, int type, const atf_tc_t *tc __unused)
 	n = sendto(cs1, &b, sizeof(b), 0, (struct sockaddr *)&ss, sslen);
 	ATF_REQUIRE_MSG(n == 1, "sendto failed: %s", strerror(errno));
 	n = recv(ss1, &b, sizeof(b), 0);
-	ATF_REQUIRE(n == 1);
-	ATF_REQUIRE(b == 42);
+	ATF_REQUIRE_INTEQ(1, n);
+	ATF_REQUIRE_INTEQ(42, b);
 
 	b = 42;
 	n = sendto(cs2, &b, sizeof(b), 0, (struct sockaddr *)&ss, sslen);
 	ATF_REQUIRE_MSG(n == 1, "sendto failed: %s", strerror(errno));
 	n = recv(ss2, &b, sizeof(b), 0);
-	ATF_REQUIRE(n == 1);
-	ATF_REQUIRE(b == 42);
+	ATF_REQUIRE_INTEQ(1, n);
+	ATF_REQUIRE_INTEQ(42, b);
 
 	checked_close(ss1);
 	checked_close(ss2);
@@ -457,7 +457,7 @@ per_fib_raw_socket(int domain, int type, const atf_tc_t *tc __unused)
 	int error, cs, s[2], proto;
 	uint8_t b[256];
 
-	ATF_REQUIRE(type == SOCK_RAW);
+	ATF_REQUIRE_INTEQ(SOCK_RAW, type);
 	ATF_REQUIRE(domain == PF_INET || domain == PF_INET6);
 	require_fibs_multibind(type, 2);
 
@@ -526,21 +526,24 @@ multibind_lbgroup_stream(int domain, int type, const atf_tc_t *tc __unused)
 	socklen_t sslen;
 	int error, as, cs, s[3];
 
-	ATF_REQUIRE(type == SOCK_STREAM);
+	ATF_REQUIRE_INTEQ(SOCK_STREAM, type);
 	ATF_REQUIRE(domain == PF_INET || domain == PF_INET6);
 	require_fibs_multibind(type, 2);
 
 	s[0] = mksock(domain, type, 0);
-	ATF_REQUIRE(setsockopt(s[0], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
-	ATF_REQUIRE(fcntl(s[0], F_SETFL, O_NONBLOCK) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[0], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
+	ATF_REQUIRE_INTEQ(0, fcntl(s[0], F_SETFL, O_NONBLOCK));
 	s[1] = mksock(domain, type, 0);
-	ATF_REQUIRE(setsockopt(s[1], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
-	ATF_REQUIRE(fcntl(s[1], F_SETFL, O_NONBLOCK) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[1], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
+	ATF_REQUIRE_INTEQ(0, fcntl(s[1], F_SETFL, O_NONBLOCK));
 	s[2] = mksock(domain, type, 1);
-	ATF_REQUIRE(setsockopt(s[2], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[2], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
 
 	sslen = domain == PF_INET ? sizeof(struct sockaddr_in) :
 	    sizeof(struct sockaddr_in6);
@@ -621,19 +624,22 @@ multibind_lbgroup_dgram(int domain, int type, const atf_tc_t *tc __unused)
 	int error, cs, s[3];
 	char b;
 
-	ATF_REQUIRE(type == SOCK_DGRAM);
+	ATF_REQUIRE_INTEQ(SOCK_DGRAM, type);
 	ATF_REQUIRE(domain == PF_INET || domain == PF_INET6);
 	require_fibs_multibind(type, 2);
 
 	s[0] = mksock(domain, type, 0);
-	ATF_REQUIRE(setsockopt(s[0], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[0], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
 	s[1] = mksock(domain, type, 0);
-	ATF_REQUIRE(setsockopt(s[1], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[1], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
 	s[2] = mksock(domain, type, 1);
-	ATF_REQUIRE(setsockopt(s[2], SOL_SOCKET, SO_REUSEPORT_LB, &(int){1},
-	    sizeof(int)) == 0);
+	ATF_REQUIRE_INTEQ(0, setsockopt(s[2], SOL_SOCKET, SO_REUSEPORT_LB, &(int){
+				1,
+	    }, sizeof(int)));
 
 	sslen = domain == PF_INET ? sizeof(struct sockaddr_in) :
 	    sizeof(struct sockaddr_in6);
@@ -679,9 +685,9 @@ multibind_lbgroup_dgram(int domain, int type, const atf_tc_t *tc __unused)
 			rs = s[0];
 		}
 		n = recv(rs, &b, sizeof(b), 0);
-		ATF_REQUIRE(n == 1);
-		ATF_REQUIRE(b == 42);
-		ATF_REQUIRE(bytes == 1);
+		ATF_REQUIRE_INTEQ(1, n);
+		ATF_REQUIRE_INTEQ(42, b);
+		ATF_REQUIRE_INTEQ(1, bytes);
 	}
 	checked_close(cs);
 
@@ -696,8 +702,8 @@ multibind_lbgroup_dgram(int domain, int type, const atf_tc_t *tc __unused)
 		usleep(1000);
 
 		n = recv(s[2], &b, sizeof(b), 0);
-		ATF_REQUIRE(n == 1);
-		ATF_REQUIRE(b == 42);
+		ATF_REQUIRE_INTEQ(1, n);
+		ATF_REQUIRE_INTEQ(42, b);
 	}
 	checked_close(cs);
 

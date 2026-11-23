@@ -51,7 +51,7 @@ tcp_socketpair(int sd[2], int domain)
 		sin.sin_port = htons(0);
 		sinp = (struct sockaddr *)&sin;
 	} else {
-		ATF_REQUIRE(domain == PF_INET6);
+		ATF_REQUIRE_INTEQ(PF_INET6, domain);
 		memset(&sin6, 0, sizeof(sin6));
 		sin6.sin6_family = AF_INET6;
 		sin6.sin6_len = sizeof(sin6);
@@ -75,7 +75,7 @@ tcp_socketpair(int sd[2], int domain)
 	    0, "connect: %s", strerror(errno));
 	sd[1] = accept(ls, NULL, NULL);
 	ATF_REQUIRE_MSG(sd[1] >= 0, "accept: %s", strerror(errno));
-	ATF_REQUIRE(close(ls) == 0);
+	ATF_REQUIRE_INTEQ(0, close(ls));
 
 	ATF_REQUIRE_MSG(setsockopt(sd[0], IPPROTO_TCP, TCP_NODELAY,
 	    &(int){ 1 }, sizeof(int)) == 0, "setsockopt: %s", strerror(errno));
@@ -90,7 +90,7 @@ sendit(int s, const void *buf, size_t len, int flags)
 
 	n = send(s, buf, len, flags);
 	ATF_REQUIRE_MSG(n >= 0, "send: %s", strerror(errno));
-	ATF_REQUIRE((size_t)n == len);
+	ATF_REQUIRE_INTEQ(len, (size_t)n);
 }
 
 static void
@@ -177,10 +177,10 @@ oob_offsets_test(int domain)
 		}
 	}
 
-	ATF_REQUIRE(close(sd[0]) == 0);
+	ATF_REQUIRE_INTEQ(0, close(sd[0]));
 	ATF_REQUIRE_MSG(recv(sd[1], &c, 1, 0) == 0,
 	    "unexpected data in stream");
-	ATF_REQUIRE(close(sd[1]) == 0);
+	ATF_REQUIRE_INTEQ(0, close(sd[1]));
 #undef OOB_MAXOFF
 #undef SUFFIXLEN
 }
@@ -255,7 +255,7 @@ oob_sendfile_test(int domain)
 		    "sendfile: %s", strerror(errno));
 		ATF_REQUIRE_EQ(sbytes, (off_t)size);
 		sendit(sd[0], &oob_byte, 1, MSG_OOB);
-		ATF_REQUIRE(close(sd[0]) == 0);
+		ATF_REQUIRE_INTEQ(0, close(sd[0]));
 
 		for (;;) {
 			char null[65536];
@@ -265,7 +265,7 @@ oob_sendfile_test(int domain)
 			if (n == 0)
 				break;
 		}
-		ATF_REQUIRE(close(sd[1]) == 0);
+		ATF_REQUIRE_INTEQ(0, close(sd[1]));
 
 		/* Did the file somehow get modified? */
 		n = pread(fd, buf, size, 0);
@@ -276,8 +276,8 @@ oob_sendfile_test(int domain)
 			    "file size %zu was modified at offset %zu",
 			    size, j);
 		}
-		ATF_REQUIRE(close(fd) == 0);
-		ATF_REQUIRE(unlink(path) == 0);
+		ATF_REQUIRE_INTEQ(0, close(fd));
+		ATF_REQUIRE_INTEQ(0, unlink(path));
 	}
 }
 

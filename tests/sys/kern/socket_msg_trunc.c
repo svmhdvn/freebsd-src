@@ -56,23 +56,23 @@ check_recvmsg(int cs, int ss, struct sockaddr *sa, const size_t sizes[],
 
 		rc = sendto(cs, buf, sz, 0, sa, sa->sa_len);
 		ATF_REQUIRE_MSG(rc != -1, "sendto failed: %s", strerror(errno));
-		ATF_REQUIRE((size_t)rc == sz);
+		ATF_REQUIRE_INTEQ(sz, (size_t)rc);
 
 		rc = recv(ss, NULL, 0, MSG_PEEK | MSG_TRUNC);
 		ATF_REQUIRE_MSG(rc >= 0, "recv failed: %s", strerror(errno));
-		ATF_REQUIRE((size_t)rc == sz);
+		ATF_REQUIRE_INTEQ(sz, (size_t)rc);
 
 		rc = recv(ss, tbuf, sizeof(tbuf), MSG_PEEK | MSG_TRUNC);
 		ATF_REQUIRE_MSG(rc >= 0, "recv failed: %s", strerror(errno));
-		ATF_REQUIRE((size_t)rc == sz);
+		ATF_REQUIRE_INTEQ(sz, (size_t)rc);
 
 		rc = recv(ss, tbuf, sizeof(tbuf), MSG_TRUNC);
 		ATF_REQUIRE_MSG(rc >= 0, "recv failed: %s", strerror(errno));
-		ATF_REQUIRE((size_t)rc == sz);
+		ATF_REQUIRE_INTEQ(sz, (size_t)rc);
 	}
 
-	ATF_REQUIRE(close(cs) == 0);
-	ATF_REQUIRE(close(ss) == 0);
+	ATF_REQUIRE_INTEQ(0, close(cs));
+	ATF_REQUIRE_INTEQ(0, close(ss));
 }
 
 ATF_TC_WITHOUT_HEAD(recv_trunc_afinet_udp);

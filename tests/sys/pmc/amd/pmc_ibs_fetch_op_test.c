@@ -218,7 +218,7 @@ episode(int cpu, int engines, struct episode *ep)
 	ssize_t n;
 	int fds[2], status;
 
-	ATF_REQUIRE(pipe(fds) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe(fds));
 	child = fork();
 	ATF_REQUIRE(child >= 0);
 	if (child == 0) {
@@ -230,7 +230,7 @@ episode(int cpu, int engines, struct episode *ep)
 	close(fds[1]);
 	n = read(fds[0], ep, sizeof(*ep));
 	close(fds[0]);
-	ATF_REQUIRE(waitpid(child, &status, 0) == child);
+	ATF_REQUIRE_INTEQ(child, waitpid(child, &status, 0));
 	ATF_REQUIRE_MSG(n == (ssize_t)sizeof(*ep) && WIFEXITED(status) &&
 	    WEXITSTATUS(status) == 0, "episode owner failed: status %#x",
 	    status);
@@ -265,8 +265,8 @@ setup(void)
 	amd_test_skip_unless_hwpmc();
 	amd_test_skip_unless_class(PMC_CLASS_IBS);
 
-	ATF_REQUIRE(cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	cpu = CPU_FFS(&mask) - 1;
 	ATF_REQUIRE(cpu >= 0);
 	return (cpu);

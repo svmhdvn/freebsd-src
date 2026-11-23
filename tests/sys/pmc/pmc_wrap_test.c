@@ -127,10 +127,10 @@ wrap_test(bool seed_beyond_width)
 		if (pmc_allocate(wrap_test_events[i], PMC_MODE_TC, 0,
 		    PMC_CPU_ANY, &pmcid, 0) != 0)
 			continue;
-		ATF_REQUIRE(pmc_width(pmcid, &width) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_width(pmcid, &width));
 		if (width >= 32 && width < 64)
 			break;
-		ATF_REQUIRE(pmc_release(pmcid) == 0);
+		ATF_REQUIRE_INTEQ(0, pmc_release(pmcid));
 		pmcid = PMC_ID_INVALID;
 	}
 	if (pmcid == PMC_ID_INVALID)
@@ -145,7 +145,7 @@ wrap_test(bool seed_beyond_width)
 		seed = ((uint64_t)1 << width) - WRAP_MARGIN;
 	}
 
-	ATF_REQUIRE(pipe(pfd) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe(pfd));
 	child = fork();
 	ATF_REQUIRE(child >= 0);
 	if (child == 0) {
@@ -155,20 +155,20 @@ wrap_test(bool seed_beyond_width)
 	}
 	close(pfd[0]);
 
-	ATF_REQUIRE(pmc_attach(pmcid, child) == 0);
-	ATF_REQUIRE(pmc_write(pmcid, seed) == 0);
-	ATF_REQUIRE(pmc_start(pmcid) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_attach(pmcid, child));
+	ATF_REQUIRE_INTEQ(0, pmc_write(pmcid, seed));
+	ATF_REQUIRE_INTEQ(0, pmc_start(pmcid));
 
 	/* Release the child, which spins and exits. */
-	ATF_REQUIRE(write(pfd[1], "g", 1) == 1);
+	ATF_REQUIRE_INTEQ(1, write(pfd[1], "g", 1));
 	close(pfd[1]);
-	ATF_REQUIRE(waitpid(child, &status, 0) == child);
+	ATF_REQUIRE_INTEQ(child, waitpid(child, &status, 0));
 
 	/*
 	 * The child is gone: its final increment was collected on the
 	 * exit path.  Read the accumulated 64-bit count and stop.
 	 */
-	ATF_REQUIRE(pmc_read(pmcid, &final) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_read(pmcid, &final));
 	(void)pmc_stop(pmcid);
 
 	ATF_CHECK_MSG(final >= seed,
@@ -178,7 +178,7 @@ wrap_test(bool seed_beyond_width)
 	    "accumulated count jumped implausibly: seed 0x%jx, final 0x%jx "
 	    "(width %u)", (uintmax_t)seed, (uintmax_t)final, width);
 
-	ATF_REQUIRE(pmc_release(pmcid) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_release(pmcid));
 }
 
 ATF_TC(counting_pmc_wraps_hardware_counter);

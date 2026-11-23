@@ -78,12 +78,13 @@ fill(int fd, void *buf, ssize_t len)
 	size_t llen = sizeof(unsigned long);
 	ssize_t sent;
 
-	ATF_REQUIRE(sysctlbyname("net.local.dgram.recvspace", &recvspace,
-	    &llen, NULL, 0) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  sysctlbyname("net.local.dgram.recvspace", &recvspace, &llen, NULL, 0));
 	for (sent = 0;
 	    sent + len + sizeof(struct sockaddr) < recvspace;
-	    sent += len + sizeof(struct sockaddr))
-		ATF_REQUIRE(send(fd, buf, len, 0) == len);
+	    sent += len + sizeof(struct sockaddr)) {
+		ATF_REQUIRE_INTEQ(len, send(fd, buf, len, 0));
+	}
 }
 
 ATF_TC_WITHOUT_HEAD(basic);
@@ -291,14 +292,14 @@ test42(int fd)
 	int data;
 
 	ATF_REQUIRE(ioctl(fd, FIONREAD, &data) != -1);
-	ATF_REQUIRE(data == 42);
+	ATF_REQUIRE_INTEQ(42, data);
 
 	/* select(2) */
 	fd_set rfds;
 
 	FD_ZERO(&rfds);
 	FD_SET(fd, &rfds);
-	ATF_REQUIRE(select(fd + 1, &rfds, NULL, NULL, NULL) == 1);
+	ATF_REQUIRE_INTEQ(1, select(fd + 1, &rfds, NULL, NULL, NULL));
 	ATF_REQUIRE(FD_ISSET(fd, &rfds));
 
 	/* kevent(2) */
@@ -307,10 +308,10 @@ test42(int fd)
 
 	ATF_REQUIRE((kq = kqueue()) != -1);
 	EV_SET(&ev, fd, EVFILT_READ, EV_ADD, NOTE_LOWAT, 41, NULL);
-	ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0, NULL) == 0);
-	ATF_REQUIRE(kevent(kq, NULL, 0, &ev, 1, NULL) == 1);
-	ATF_REQUIRE(ev.filter == EVFILT_READ);
-	ATF_REQUIRE(ev.data == 42);
+	ATF_REQUIRE_INTEQ(0, kevent(kq, &ev, 1, NULL, 0, NULL));
+	ATF_REQUIRE_INTEQ(1, kevent(kq, NULL, 0, &ev, 1, NULL));
+	ATF_REQUIRE_INTEQ(EVFILT_READ, ev.filter);
+	ATF_REQUIRE_INTEQ(42, ev.data);
 
 	/* aio(4) */
 	char buf[50];
@@ -320,9 +321,9 @@ test42(int fd)
 		.aio_buf = buf,
 	}, *aiop;
 
-	ATF_REQUIRE(aio_read(&aio) == 0);
-	ATF_REQUIRE(aio_waitcomplete(&aiop, NULL) == 42);
-	ATF_REQUIRE(aiop == &aio);
+	ATF_REQUIRE_INTEQ(0, aio_read(&aio));
+	ATF_REQUIRE_INTEQ(42, aio_waitcomplete(&aiop, NULL));
+	ATF_REQUIRE_EQ(&aio, aiop);
 }
 
 /*

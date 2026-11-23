@@ -222,8 +222,8 @@ sample(struct result *r)
 	if (pmc_init() != 0)
 		atf_tc_skip("hwpmc(4) is not loaded: %s", strerror(errno));
 
-	ATF_REQUIRE(cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1,
-	    sizeof(mask), &mask) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  cpuset_getaffinity(CPU_LEVEL_WHICH, CPU_WHICH_TID, -1, sizeof(mask), &mask));
 	cpu = CPU_FFS(&mask) - 1;
 	ATF_REQUIRE(cpu >= 0);
 
@@ -232,9 +232,9 @@ sample(struct result *r)
 	if (pmc_allocate(EVENT, PMC_MODE_SS, 0, cpu, &id, PERIOD) != 0)
 		atf_tc_skip("pmc_allocate(%s) failed: %s", EVENT,
 		    strerror(errno));
-	ATF_REQUIRE(pmc_release(id) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_release(id));
 
-	ATF_REQUIRE(pipe(fds) == 0);
+	ATF_REQUIRE_INTEQ(0, pipe(fds));
 	child = fork();
 	ATF_REQUIRE(child >= 0);
 	if (child == 0) {
@@ -246,7 +246,7 @@ sample(struct result *r)
 	close(fds[1]);
 	n = read(fds[0], r, sizeof(*r));
 	close(fds[0]);
-	ATF_REQUIRE(waitpid(child, &status, 0) == child);
+	ATF_REQUIRE_INTEQ(child, waitpid(child, &status, 0));
 	ATF_REQUIRE_MSG(n == (ssize_t)sizeof(*r) && WIFEXITED(status) &&
 	    WEXITSTATUS(status) == 0, "sampling owner failed: status %#x",
 	    status);

@@ -153,7 +153,8 @@ check_poll(struct check_ctx *ctx)
 	nfds = poll(pfd, 1, ctx->timeout ? 1 : INFTIM);
 	ATF_REQUIRE_MSG(nfds == ctx->nfds,
 	    "poll() returns %d errno %d", nfds, errno);
-	ATF_REQUIRE((pfd[0].revents & ctx->poll_revents) == ctx->poll_revents);
+	ATF_REQUIRE_INTEQ(ctx->poll_revents,
+			  (pfd[0].revents & ctx->poll_revents));
 }
 
 static void
@@ -211,7 +212,7 @@ full_socketpair(int *sv)
 	do_socketpair(sv);
 	ATF_REQUIRE(fcntl(sv[0], F_SETFL, O_NONBLOCK) != -1);
 	do {} while (send(sv[0], buf, sendspace, 0) == (ssize_t)sendspace);
-	ATF_REQUIRE(errno == EAGAIN);
+	ATF_REQUIRE_INTEQ(EAGAIN, errno);
 	ATF_REQUIRE(fcntl(sv[0], F_SETFL, 0) != -1);
 	free(buf);
 }
@@ -236,11 +237,11 @@ pthread_create_blocked(struct check_ctx *ctx)
 
 	ctx->timeout = false;
 	ctx->nfds = 1;
-	ATF_REQUIRE(pthread_create(&thr, NULL, pthread_wrap, ctx) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_create(&thr, NULL, pthread_wrap, ctx));
 
 	/* Sleep a bit to make sure that thread is put to sleep. */
 	usleep(10000);
-	ATF_REQUIRE(pthread_peekjoin_np(thr, NULL) == EBUSY);
+	ATF_REQUIRE_INTEQ(EBUSY, pthread_peekjoin_np(thr, NULL));
 
 	return (thr);
 }
@@ -263,10 +264,10 @@ full_writability_check(struct check_ctx *ctx)
 	thr = pthread_create_blocked(ctx);
 
 	/* Read some data and re-check, the fd is expected to be returned. */
-	ATF_REQUIRE(read(ctx->sv[1], buf, space) == (ssize_t)space);
+	ATF_REQUIRE_INTEQ((ssize_t)space, read(ctx->sv[1], buf, space));
 
 	/* Now check that thread was successfully woken up and exited. */
-	ATF_REQUIRE(pthread_join(thr, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_join(thr, NULL));
 
 	/* Extra check repeating what joined thread already did. */
 	ctx->method(ctx);
@@ -476,7 +477,7 @@ peershutdown_wakeup(struct check_ctx *ctx)
 	do_socketpair(ctx->sv);
 	thr = pthread_create_blocked(ctx);
 	shutdown(ctx->sv[1], SHUT_WR);
-	ATF_REQUIRE(pthread_join(thr, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, pthread_join(thr, NULL));
 
 	close(ctx->sv[0]);
 	close(ctx->sv[1]);

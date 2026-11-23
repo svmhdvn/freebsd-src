@@ -77,7 +77,7 @@ core_counter(pmc_id_t id)
 	int n;
 
 	row = PMC_ID_TO_ROWINDEX(id);
-	ATF_REQUIRE(pmc_pmcinfo(0, &pmcinfo) == 0);
+	ATF_REQUIRE_INTEQ(0, pmc_pmcinfo(0, &pmcinfo));
 	n = amd_test_core_index(pmcinfo->pm_pmcs[row].pm_name);
 	ATF_REQUIRE_MSG(n >= 0, "row %u is %s, not a core counter", row,
 	    pmcinfo->pm_pmcs[row].pm_name);

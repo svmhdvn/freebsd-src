@@ -40,14 +40,14 @@ genfile(void)
 		int error;
 
 		error = getentropy(buf, sizeof(buf));
-		ATF_REQUIRE(error == 0);
+		ATF_REQUIRE_INTEQ(0, error);
 		n = write(fd, buf, sizeof(buf) < sz ? sizeof(buf) : sz);
 		ATF_REQUIRE(n > 0);
 
 		sz -= n;
 	}
 
-	ATF_REQUIRE(lseek(fd, 0, SEEK_SET) == 0);
+	ATF_REQUIRE_INTEQ(0, lseek(fd, 0, SEEK_SET));
 	return (fd);
 }
 
@@ -63,8 +63,8 @@ cmpfile(int fd1, int fd2)
 	size_t sz;
 	int res;
 
-	ATF_REQUIRE(fstat(fd1, &st1) == 0);
-	ATF_REQUIRE(fstat(fd2, &st2) == 0);
+	ATF_REQUIRE_INTEQ(0, fstat(fd1, &st1));
+	ATF_REQUIRE_INTEQ(0, fstat(fd2, &st2));
 	if (st1.st_size != st2.st_size)
 		return (false);
 
@@ -76,8 +76,8 @@ cmpfile(int fd1, int fd2)
 
 	res = memcmp(addr1, addr2, sz);
 
-	ATF_REQUIRE(munmap(addr1, sz) == 0);
-	ATF_REQUIRE(munmap(addr2, sz) == 0);
+	ATF_REQUIRE_INTEQ(0, munmap(addr1, sz));
+	ATF_REQUIRE_INTEQ(0, munmap(addr2, sz));
 
 	return (res == 0);
 }

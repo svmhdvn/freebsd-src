@@ -601,8 +601,8 @@ aio_unix_socketpair_test(completion comp, struct sigevent *sev, bool vectored)
 	}
 	ATF_REQUIRE_MSG(getrusage(RUSAGE_SELF, &ru_after) != -1,
 	    "getrusage failed: %s", strerror(errno));
-	ATF_REQUIRE(ru_after.ru_msgsnd == ru_before.ru_msgsnd + 1);
-	ATF_REQUIRE(ru_after.ru_msgrcv == ru_before.ru_msgrcv + 1);
+	ATF_REQUIRE_INTEQ(ru_before.ru_msgsnd + 1, ru_after.ru_msgsnd);
+	ATF_REQUIRE_INTEQ(ru_before.ru_msgrcv + 1, ru_after.ru_msgrcv);
 
 	close(sockets[0]);
 	close(sockets[1]);
@@ -1179,12 +1179,12 @@ aio_socket_blocking_short_write_test(bool vectored)
 	len = sizeof(sb_size);
 	ATF_REQUIRE(getsockopt(s[0], SOL_SOCKET, SO_RCVBUF, &sb_size, &len) !=
 	    -1);
-	ATF_REQUIRE(len == sizeof(sb_size));
+	ATF_REQUIRE_INTEQ(sizeof(sb_size), len);
 	buffer_size = sb_size;
 
 	ATF_REQUIRE(getsockopt(s[1], SOL_SOCKET, SO_SNDBUF, &sb_size, &len) !=
 	    -1);
-	ATF_REQUIRE(len == sizeof(sb_size));
+	ATF_REQUIRE_INTEQ(sizeof(sb_size), len);
 	if (sb_size > buffer_size)
 		buffer_size = sb_size;
 
@@ -1222,13 +1222,13 @@ aio_socket_blocking_short_write_test(bool vectored)
 	}
 
 	done = recv(s[0], buffer[0], buffer_size, MSG_WAITALL);
-	ATF_REQUIRE(done == buffer_size);
+	ATF_REQUIRE_INTEQ(buffer_size, done);
 
 	done = aio_waitcomplete(&iocbp, NULL);
-	ATF_REQUIRE(iocbp == &iocb);
-	ATF_REQUIRE(done == buffer_size);
+	ATF_REQUIRE_EQ(&iocb, iocbp);
+	ATF_REQUIRE_INTEQ(buffer_size, done);
 
-	ATF_REQUIRE(memcmp(buffer[0], buffer[1], buffer_size) == 0);
+	ATF_REQUIRE_INTEQ(0, memcmp(buffer[0], buffer[1], buffer_size));
 
 	close(s[1]);
 	close(s[0]);
@@ -1515,9 +1515,9 @@ aio_fsync_test(int op)
 	ATF_REQUIRE_MSG(fd != -1, "open failed: %s", strerror(errno));
 	unlink(FILE_PATHNAME);
 
-	ATF_REQUIRE(fstat(fd, &sb) == 0);
+	ATF_REQUIRE_INTEQ(0, fstat(fd, &sb));
 	ATF_REQUIRE(sb.st_blksize != 0);
-	ATF_REQUIRE(ftruncate(fd, sb.st_blksize * nitems(buffers)) == 0);
+	ATF_REQUIRE_INTEQ(0, ftruncate(fd, sb.st_blksize * nitems(buffers)));
 
 	/*
 	 * Queue several asynchronous write requests.  Hopefully this
@@ -1534,13 +1534,13 @@ aio_fsync_test(int op)
 		buffers[i].iocb.aio_buf = buffers[i].buffer;
 		buffers[i].iocb.aio_nbytes = sb.st_blksize;
 		buffers[i].iocb.aio_offset = sb.st_blksize * i;
-		ATF_REQUIRE(aio_write(&buffers[i].iocb) == 0);
+		ATF_REQUIRE_INTEQ(0, aio_write(&buffers[i].iocb));
 	}
 
 	/* Queue the aio_fsync request. */
 	memset(&synccb, 0, sizeof(synccb));
 	synccb.aio_fildes = fd;
-	ATF_REQUIRE(aio_fsync(op, &synccb) == 0);
+	ATF_REQUIRE_INTEQ(0, aio_fsync(op, &synccb));
 
 	/* Wait for requests to complete. */
 	for (;;) {
@@ -1548,14 +1548,14 @@ aio_fsync_test(int op)
 		rval = aio_waitcomplete(&iocbp, NULL);
 		ATF_REQUIRE(iocbp != NULL);
 		if (iocbp == &synccb) {
-			ATF_REQUIRE(rval == 0);
+			ATF_REQUIRE_INTEQ(0, rval);
 			break;
 		}
 
 		for (i = 0; i < nitems(buffers); i++) {
 			if (iocbp == &buffers[i].iocb) {
-				ATF_REQUIRE(buffers[i].done == false);
-				ATF_REQUIRE(rval == sb.st_blksize);
+				ATF_REQUIRE_INTEQ(false, buffers[i].done);
+				ATF_REQUIRE_INTEQ(sb.st_blksize, rval);
 				buffers[i].done = true;
 				goto next;
 			}

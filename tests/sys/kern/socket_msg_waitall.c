@@ -52,7 +52,7 @@ close_test_client(void *arg)
 		ATF_REQUIRE_MSG(n == (ssize_t)p->msglen,
 		    "recv: got %zd expected %zd", n, (ssize_t)p->msglen);
 
-		ATF_REQUIRE(close(s) == 0);
+		ATF_REQUIRE_INTEQ(0, close(s));
 	}
 	free(buf);
 
@@ -102,11 +102,11 @@ close_test(struct sockaddr *sa, unsigned int count, int af, int type, int proto)
 		ATF_REQUIRE_MSG(n == (ssize_t)msglen,
 		    "send: %s", strerror(errno));
 
-		ATF_REQUIRE(close(cs) == 0);
+		ATF_REQUIRE_INTEQ(0, close(cs));
 	}
 
-	ATF_REQUIRE(close(s) == 0);
-	ATF_REQUIRE(pthread_join(t, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, close(s));
+	ATF_REQUIRE_INTEQ(0, pthread_join(t, NULL));
 }
 
 /*

@@ -302,9 +302,10 @@ open_sockets(const atf_tc_t *tc, int sv[2])
 static void
 close_sockets(int sv[2])
 {
-	if (sv[0] != sv[1])
-		ATF_REQUIRE(close(sv[1]) == 0);
-	ATF_REQUIRE(close(sv[0]) == 0);
+	if (sv[0] != sv[1]) {
+		ATF_REQUIRE_INTEQ(0, close(sv[1]));
+	}
+	ATF_REQUIRE_INTEQ(0, close(sv[0]));
 }
 
 static void
@@ -330,8 +331,8 @@ tcp_nodelay(int fd)
 {
 	int nodelay = 1;
 
-	ATF_REQUIRE(setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &nodelay,
-	    sizeof(nodelay)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay)));
 }
 
 static bool
@@ -1226,21 +1227,21 @@ test_ktls_transmit_app_data(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[1], TCP_TXTLS_MODE);
 
 	EV_SET(&ev, sockets[0], EVFILT_READ, EV_ADD, 0, 0, NULL);
-	ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, kevent(kq, &ev, 1, NULL, 0, NULL));
 	EV_SET(&ev, sockets[1], EVFILT_WRITE, EV_ADD, 0, 0, NULL);
-	ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, kevent(kq, &ev, 1, NULL, 0, NULL));
 
 	decrypted_len = 0;
 	outbuf_len = 0;
 	written = 0;
 
 	while (decrypted_len != len) {
-		ATF_REQUIRE(kevent(kq, NULL, 0, &ev, 1, NULL) == 1);
+		ATF_REQUIRE_INTEQ(1, kevent(kq, NULL, 0, &ev, 1, NULL));
 
 		switch (ev.filter) {
 		case EVFILT_WRITE:
@@ -1252,13 +1253,13 @@ test_ktls_transmit_app_data(const atf_tc_t *tc, struct tls_enable *en,
 			written += rv;
 			if (written == len) {
 				ev.flags = EV_DISABLE;
-				ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0,
-				    NULL) == 0);
+				ATF_REQUIRE_INTEQ(0,
+						  kevent(kq, &ev, 1, NULL, 0, NULL));
 			}
 			break;
 
 		case EVFILT_READ:
-			ATF_REQUIRE((ev.flags & EV_EOF) == 0);
+			ATF_REQUIRE_INTEQ(0, (ev.flags & EV_EOF));
 
 			/*
 			 * Try to read data for the next TLS record
@@ -1317,14 +1318,14 @@ test_ktls_transmit_app_data(const atf_tc_t *tc, struct tls_enable *en,
 	ATF_REQUIRE_MSG(written == decrypted_len,
 	    "read %zu decrypted bytes, but wrote %zu", decrypted_len, written);
 
-	ATF_REQUIRE(memcmp(plaintext, decrypted, len) == 0);
+	ATF_REQUIRE_INTEQ(0, memcmp(plaintext, decrypted, len));
 
 	free(outbuf);
 	free(decrypted);
 	free(plaintext);
 
 	close_sockets(sockets);
-	ATF_REQUIRE(close(kq) == 0);
+	ATF_REQUIRE_INTEQ(0, close(kq));
 }
 
 static void
@@ -1374,8 +1375,8 @@ test_ktls_transmit_control(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[1], TCP_TXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1404,7 +1405,7 @@ test_ktls_transmit_control(const atf_tc_t *tc, struct tls_enable *en,
 	    "read %zd decrypted bytes, but wrote %zu", rv, len);
 	ATF_REQUIRE_INTEQ(type, record_type);
 
-	ATF_REQUIRE(memcmp(plaintext, decrypted, len) == 0);
+	ATF_REQUIRE_INTEQ(0, memcmp(plaintext, decrypted, len));
 
 	free(outbuf);
 	free(decrypted);
@@ -1430,8 +1431,8 @@ test_ktls_transmit_empty_fragment(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[1], IPPROTO_TCP, TCP_TXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[1], TCP_TXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1501,7 +1502,7 @@ ktls_receive_tls_record(struct tls_enable *en, int fd, uint8_t record_type,
 
 	ATF_REQUIRE((rv = recvmsg(fd, &msg, 0)) > 0);
 
-	ATF_REQUIRE((msg.msg_flags & (MSG_EOR | MSG_CTRUNC)) == MSG_EOR);
+	ATF_REQUIRE_INTEQ(MSG_EOR, (msg.msg_flags & (MSG_EOR | MSG_CTRUNC)));
 
 	cmsg = CMSG_FIRSTHDR(&msg);
 	ATF_REQUIRE(cmsg != NULL);
@@ -1542,21 +1543,21 @@ test_ktls_receive_app_data(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	EV_SET(&ev, sockets[0], EVFILT_READ, EV_ADD, 0, 0, NULL);
-	ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, kevent(kq, &ev, 1, NULL, 0, NULL));
 	EV_SET(&ev, sockets[1], EVFILT_WRITE, EV_ADD, 0, 0, NULL);
-	ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, kevent(kq, &ev, 1, NULL, 0, NULL));
 
 	received_len = 0;
 	outbuf_len = 0;
 	written = 0;
 
 	while (received_len != len) {
-		ATF_REQUIRE(kevent(kq, NULL, 0, &ev, 1, NULL) == 1);
+		ATF_REQUIRE_INTEQ(1, kevent(kq, NULL, 0, &ev, 1, NULL));
 
 		switch (ev.filter) {
 		case EVFILT_WRITE:
@@ -1589,14 +1590,14 @@ test_ktls_receive_app_data(const atf_tc_t *tc, struct tls_enable *en,
 				outbuf_len = 0;
 				if (written == len) {
 					ev.flags = EV_DISABLE;
-					ATF_REQUIRE(kevent(kq, &ev, 1, NULL, 0,
-					    NULL) == 0);
+					ATF_REQUIRE_INTEQ(0,
+							  kevent(kq, &ev, 1, NULL, 0, NULL));
 				}
 			}
 			break;
 
 		case EVFILT_READ:
-			ATF_REQUIRE((ev.flags & EV_EOF) == 0);
+			ATF_REQUIRE_INTEQ(0, (ev.flags & EV_EOF));
 
 			rv = ktls_receive_tls_record(en, ev.ident,
 			    TLS_RLTYPE_APP, received + received_len,
@@ -1609,14 +1610,14 @@ test_ktls_receive_app_data(const atf_tc_t *tc, struct tls_enable *en,
 	ATF_REQUIRE_MSG(written == received_len,
 	    "read %zu decrypted bytes, but wrote %zu", received_len, written);
 
-	ATF_REQUIRE(memcmp(plaintext, received, len) == 0);
+	ATF_REQUIRE_INTEQ(0, memcmp(plaintext, received, len));
 
 	free(outbuf);
 	free(received);
 	free(plaintext);
 
 	close_sockets(sockets);
-	ATF_REQUIRE(close(kq) == 0);
+	ATF_REQUIRE_INTEQ(0, close(kq));
 }
 
 static void
@@ -1638,7 +1639,7 @@ ktls_receive_tls_error(int fd, int expected_error)
 	msg.msg_iov = &iov;
 	msg.msg_iovlen = 1;
 
-	ATF_REQUIRE(recvmsg(fd, &msg, 0) == -1);
+	ATF_REQUIRE_INTEQ(-1, recvmsg(fd, &msg, 0));
 	if (expected_error != 0)
 		ATF_REQUIRE_ERRNO(expected_error, true);
 }
@@ -1660,8 +1661,8 @@ test_ktls_receive_corrupted_record(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1749,8 +1750,8 @@ test_ktls_receive_truncated_record(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1762,7 +1763,7 @@ test_ktls_receive_truncated_record(const atf_tc_t *tc, struct tls_enable *en,
 	rv = write(sockets[1], outbuf, outbuf_len / 2);
 	ATF_REQUIRE_INTEQ((ssize_t)(outbuf_len / 2), rv);
 
-	ATF_REQUIRE(shutdown(sockets[1], SHUT_WR) == 0);
+	ATF_REQUIRE_INTEQ(0, shutdown(sockets[1], SHUT_WR));
 
 	ktls_receive_tls_error(sockets[0], EMSGSIZE);
 
@@ -1790,8 +1791,8 @@ test_ktls_receive_bad_major(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1832,8 +1833,8 @@ test_ktls_receive_bad_minor(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1875,8 +1876,8 @@ test_ktls_receive_bad_type(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1914,8 +1915,8 @@ test_ktls_receive_bad_size(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1969,8 +1970,8 @@ test_ktls_receive_split_record(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -1991,7 +1992,7 @@ test_ktls_receive_split_record(const atf_tc_t *tc, struct tls_enable *en,
 	    len);
 	ATF_REQUIRE_INTEQ((ssize_t)len, rv);
 
-	ATF_REQUIRE(memcmp(plaintext, received, len) == 0);
+	ATF_REQUIRE_INTEQ(0, memcmp(plaintext, received, len));
 
 	free(outbuf);
 	free(received);
@@ -2772,8 +2773,8 @@ test_ktls13_receive_no_content_type(const atf_tc_t *tc, struct tls_enable *en,
 
 	ATF_REQUIRE_MSG(open_sockets(tc, sockets), "failed to create sockets");
 
-	ATF_REQUIRE(setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en,
-	    sizeof(*en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(sockets[0], IPPROTO_TCP, TCP_RXTLS_ENABLE, en, sizeof(*en)));
 	check_tls_mode(tc, sockets[0], TCP_RXTLS_MODE);
 
 	fd_set_blocking(sockets[0]);
@@ -3017,23 +3018,23 @@ ktls_listening_socket(const atf_tc_t *tc, int optname)
 	ATF_REQUIRE(s >= 0);
 	build_tls_enable(tc, CRYPTO_AES_NIST_GCM_16, 128 / 8, 0,
 	    TLS_MINOR_VER_THREE, (uint64_t)random(), &en);
-	ATF_REQUIRE(setsockopt(s, IPPROTO_TCP, optname, &en,
-	    sizeof(en)) == 0);
+	ATF_REQUIRE_INTEQ(0,
+			  setsockopt(s, IPPROTO_TCP, optname, &en, sizeof(en)));
 	ATF_REQUIRE_ERRNO(EINVAL, listen(s, 1) == -1);
-	ATF_REQUIRE(close(s) == 0);
+	ATF_REQUIRE_INTEQ(0, close(s));
 
 	s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 	ATF_REQUIRE(s >= 0);
 	memset(&sin, 0, sizeof(sin));
 	sin.sin_family = AF_INET;
 	sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-	ATF_REQUIRE(bind(s, (struct sockaddr *)&sin, sizeof(sin)) == 0);
-	ATF_REQUIRE(listen(s, 1) == 0);
+	ATF_REQUIRE_INTEQ(0, bind(s, (struct sockaddr *)&sin, sizeof(sin)));
+	ATF_REQUIRE_INTEQ(0, listen(s, 1));
 	build_tls_enable(tc, CRYPTO_AES_NIST_GCM_16, 128 / 8, 0,
 	    TLS_MINOR_VER_THREE, (uint64_t)random(), &en);
 	ATF_REQUIRE_ERRNO(ENOTCONN,
 	    setsockopt(s, IPPROTO_TCP, optname, &en, sizeof(en)) != 0);
-	ATF_REQUIRE(close(s) == 0);
+	ATF_REQUIRE_INTEQ(0, close(s));
 }
 
 ATF_TC_WITHOUT_HEAD(ktls_listening_socket_tx);

@@ -619,7 +619,7 @@ bind_connected_port_test(const atf_tc_t *tc, int domain, int type, bool wild,
 		sin.sin_port = htons(0);
 		sinp = (struct sockaddr *)&sin;
 	} else {
-		ATF_REQUIRE(domain == PF_INET6);
+		ATF_REQUIRE_INTEQ(PF_INET6, domain);
 		memset(&sin6, 0, sizeof(sin6));
 		sin6.sin6_family = AF_INET6;
 		sin6.sin6_len = sizeof(sin6);
@@ -651,7 +651,7 @@ bind_connected_port_test(const atf_tc_t *tc, int domain, int type, bool wild,
 		as = accept(ss, sinp, &slen);
 		ATF_REQUIRE_MSG(as >= 0, "accept failed: %s", strerror(errno));
 	} else {
-		ATF_REQUIRE(type == SOCK_DGRAM);
+		ATF_REQUIRE_INTEQ(SOCK_DGRAM, type);
 		if (domain == PF_INET) {
 			sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 			sin.sin_port = htons(6666);
@@ -677,10 +677,10 @@ bind_connected_port_test(const atf_tc_t *tc, int domain, int type, bool wild,
 	res = child_bind(tc, type, sinp, SO_REUSEADDR, unpriv);
 
 	if (type == SOCK_STREAM) {
-		ATF_REQUIRE(close(as) == 0);
-		ATF_REQUIRE(close(cs) == 0);
+		ATF_REQUIRE_INTEQ(0, close(as));
+		ATF_REQUIRE_INTEQ(0, close(cs));
 	}
-	ATF_REQUIRE(close(ss) == 0);
+	ATF_REQUIRE_INTEQ(0, close(ss));
 
 	return (res);
 }

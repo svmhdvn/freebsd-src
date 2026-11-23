@@ -171,13 +171,13 @@ t32_isa ATF_TC_BODY(signal_test_T32_to_A32, tc)
 		.sa_sigaction = sig_a32,
 		.sa_flags = SA_SIGINFO,
 	};
-	ATF_REQUIRE(sigemptyset(&sa.sa_mask) == 0);
-	ATF_REQUIRE(sigaction(SIGUSR1, &sa, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigemptyset(&sa.sa_mask));
+	ATF_REQUIRE_INTEQ(0, sigaction(SIGUSR1, &sa, NULL));
 
-	ATF_REQUIRE((((uintptr_t)sig_a32) & 1) == 0); /* Make sure compiled as not thumb */
+	ATF_REQUIRE_INTEQ(0, (((uintptr_t)sig_a32) & 1)); /* Make sure compiled as not thumb */
 
 	ATF_CHECK(a32_fired == 0);
-	ATF_REQUIRE(raise(SIGUSR1) == 0);
+	ATF_REQUIRE_INTEQ(0, raise(SIGUSR1));
 	ATF_CHECK(a32_fired == 1);
 }
 
@@ -198,13 +198,13 @@ a32_isa ATF_TC_BODY(signal_test_A32_to_T32, tc)
 		.sa_sigaction = sig_t32,
 		.sa_flags = SA_SIGINFO,
 	};
-	ATF_REQUIRE(sigemptyset(&sa.sa_mask) == 0);
-	ATF_REQUIRE(sigaction(SIGUSR1, &sa, NULL) == 0);
+	ATF_REQUIRE_INTEQ(0, sigemptyset(&sa.sa_mask));
+	ATF_REQUIRE_INTEQ(0, sigaction(SIGUSR1, &sa, NULL));
 
-	ATF_REQUIRE((((uintptr_t)sig_t32) & 1) == 1);	/* Make sure compiled as thumb */
+	ATF_REQUIRE_INTEQ(1, (((uintptr_t)sig_t32) & 1));	/* Make sure compiled as thumb */
 
 	ATF_CHECK(t32_fired == 0);
-	ATF_REQUIRE(raise(SIGUSR1) == 0);
+	ATF_REQUIRE_INTEQ(0, raise(SIGUSR1));
 	ATF_CHECK(t32_fired == 1);
 }
 #endif

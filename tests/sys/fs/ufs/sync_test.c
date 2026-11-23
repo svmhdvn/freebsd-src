@@ -220,8 +220,8 @@ ondisk_read(ino_t ino, int lbn, struct ondisk *od)
 		ib = disk.d_ufs == 1 ? dp.dp1->di_ib[0] : dp.dp2->di_ib[0];
 		od->blkno = 0;
 		if (ib != 0) {
-			ATF_REQUIRE(bread(&disk, fsbtodb(fs, ib), buf,
-			    fs->fs_bsize) == fs->fs_bsize);
+			ATF_REQUIRE_INTEQ(fs->fs_bsize,
+					  bread(&disk, fsbtodb(fs, ib), buf, fs->fs_bsize));
 			od->blkno = disk.d_ufs == 1 ?
 			    __DECONST(ufs1_daddr_t *, buf)[lbn - UFS_NDADDR] :
 			    __DECONST(ufs2_daddr_t *, buf)[lbn - UFS_NDADDR];
@@ -230,8 +230,8 @@ ondisk_read(ino_t ino, int lbn, struct ondisk *od)
 
 	od->data_ok = false;
 	if (od->blkno != 0) {
-		ATF_REQUIRE(bread(&disk, fsbtodb(fs, od->blkno), buf,
-		    fs->fs_bsize) == fs->fs_bsize);
+		ATF_REQUIRE_INTEQ(fs->fs_bsize,
+				  bread(&disk, fsbtodb(fs, od->blkno), buf, fs->fs_bsize));
 		for (i = 0; i < fs->fs_bsize && buf[i] == PATTERN; i++)
 			continue;
 		od->data_ok = i == fs->fs_bsize;

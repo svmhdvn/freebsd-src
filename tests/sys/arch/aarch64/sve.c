@@ -56,7 +56,7 @@ check_for_sve(void)
 	if ((hwcap & HWCAP_SVE) == 0)
 		atf_tc_skip("No SVE support in HW");
 
-	ATF_REQUIRE(sysarch(ARM64_GET_SVE_VL, &vl) == 0);
+	ATF_REQUIRE_INTEQ(0, sysarch(ARM64_GET_SVE_VL, &vl));
 }
 
 ATF_TC_WITHOUT_HEAD(sve_registers);
