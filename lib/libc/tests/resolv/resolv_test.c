@@ -312,32 +312,27 @@ do {									\
 	ATF_REQUIRE(run_tests(_hostlist_file, method) == 0);		\
 } while(0)
 
-ATF_TC(getaddrinfo_test);
-ATF_TC_HEAD(getaddrinfo_test, tc) {
-	atf_tc_set_md_var(tc, "timeout", "1200");
-}
-ATF_TC_BODY(getaddrinfo_test, tc)
+#define	NETWORK_TC(tcname)							 \
+	ATF_TC(tcname);								 \
+	ATF_TC_HEAD(tcname, tc) {						 \
+		atf_tc_set_md_var(tc, "require.config", "allow_network_access"); \
+		atf_tc_set_md_var(tc, "timeout", "1200");			 \
+	}									 \
+	ATF_TC_BODY(tcname, tc)
+
+NETWORK_TC(getaddrinfo_test)
 {
 
 	RUN_TESTS(tc, METHOD_GETADDRINFO);
 }
 
-ATF_TC(gethostby_test);
-ATF_TC_HEAD(gethostby_test, tc) {
-	atf_tc_set_md_var(tc, "timeout", "1200");
-}
-ATF_TC_BODY(gethostby_test, tc)
+NETWORK_TC(gethostby_test)
 {
 
 	RUN_TESTS(tc, METHOD_GETHOSTBY);
 }
 
-ATF_TC(getipnodeby_test);
-ATF_TC_HEAD(getipnodeby_test, tc) {
-
-	atf_tc_set_md_var(tc, "timeout", "1200");
-}
-ATF_TC_BODY(getipnodeby_test, tc)
+NETWORK_TC(getipnodeby_test)
 {
 
 	RUN_TESTS(tc, METHOD_GETIPNODEBY);

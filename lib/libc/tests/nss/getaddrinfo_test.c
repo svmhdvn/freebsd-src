@@ -494,46 +494,47 @@ fin:
 	free(_hostlist_file);						\
 } while (0)
 
-ATF_TC_WITHOUT_HEAD(pf_unspec);
-ATF_TC_BODY(pf_unspec, tc)
+#define	NETWORK_TC(tcname)							 \
+	ATF_TC(tcname);								 \
+	ATF_TC_HEAD(tcname, tc) {						 \
+		atf_tc_set_md_var(tc, "require.config", "allow_network_access"); \
+	}									 \
+	ATF_TC_BODY(tcname, tc)
+
+NETWORK_TC(pf_unspec)
 {
 
 	RUN_TESTS(tc, NULL, AF_UNSPEC);
 }
 
-ATF_TC_WITHOUT_HEAD(pf_unspec_with_snapshot);
-ATF_TC_BODY(pf_unspec_with_snapshot, tc)
+NETWORK_TC(pf_unspec_with_snapshot)
 {
 
 	RUN_TESTS(tc, "snapshot_ai", AF_UNSPEC);
 }
 
-ATF_TC_WITHOUT_HEAD(pf_inet);
-ATF_TC_BODY(pf_inet, tc)
+NETWORK_TC(pf_inet)
 {
 
 	ATF_REQUIRE_FEATURE("inet");
 	RUN_TESTS(tc, NULL, AF_INET);
 }
 
-ATF_TC_WITHOUT_HEAD(pf_inet_with_snapshot);
-ATF_TC_BODY(pf_inet_with_snapshot, tc)
+NETWORK_TC(pf_inet_with_snapshot)
 {
 
 	ATF_REQUIRE_FEATURE("inet");
 	RUN_TESTS(tc, "snapshot_ai4", AF_INET);
 }
 
-ATF_TC_WITHOUT_HEAD(pf_inet6);
-ATF_TC_BODY(pf_inet6, tc)
+NETWORK_TC(pf_inet6)
 {
 
 	ATF_REQUIRE_FEATURE("inet6");
 	RUN_TESTS(tc, NULL, AF_INET6);
 }
 
-ATF_TC_WITHOUT_HEAD(pf_inet6_with_snapshot);
-ATF_TC_BODY(pf_inet6_with_snapshot, tc)
+NETWORK_TC(pf_inet6_with_snapshot)
 {
 
 	ATF_REQUIRE_FEATURE("inet6");

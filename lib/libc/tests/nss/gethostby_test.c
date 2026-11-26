@@ -1089,183 +1089,165 @@ do {									\
 	_RUN_TESTS(tc, snapshot_file, af_type, method, use_ipv6_mapping); \
 } while (0)
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv4);
-ATF_TC_BODY(gethostbyaddr_ipv4, tc)
+#define	NETWORK_TC(tcname)							 \
+	ATF_TC(tcname);								 \
+	ATF_TC_HEAD(tcname, tc) {						 \
+		atf_tc_set_md_var(tc, "require.config", "allow_network_access"); \
+	}									 \
+	ATF_TC_BODY(tcname, tc)
+
+NETWORK_TC(gethostbyaddr_ipv4)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv4_with_snapshot);
-ATF_TC_BODY(gethostbyaddr_ipv4_with_snapshot, tc)
+NETWORK_TC(gethostbyaddr_ipv4_with_snapshot)
 {
 
 	RUN_HOST_TESTS(tc, "snapshot_htaddr4", AF_INET, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv6);
-ATF_TC_BODY(gethostbyaddr_ipv6, tc)
+NETWORK_TC(gethostbyaddr_ipv6)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv6_AI_V4MAPPED);
-ATF_TC_BODY(gethostbyaddr_ipv6_AI_V4MAPPED, tc)
+NETWORK_TC(gethostbyaddr_ipv6_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv6_with_snapshot);
-ATF_TC_BODY(gethostbyaddr_ipv6_with_snapshot, tc)
+NETWORK_TC(gethostbyaddr_ipv6_with_snapshot)
 {
 
 	RUN_HOST_TESTS(tc, "snapshot_htaddr6", AF_INET6, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_ipv6_with_snapshot_AI_V4MAPPED);
-ATF_TC_BODY(gethostbyaddr_ipv6_with_snapshot_AI_V4MAPPED, tc)
+NETWORK_TC(gethostbyaddr_ipv6_with_snapshot_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_HOST_TESTS(tc, "snapshot_htaddr6map", AF_INET6, TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_getaddrinfo_ipv4);
-ATF_TC_BODY(gethostbyname2_getaddrinfo_ipv4, tc)
+NETWORK_TC(gethostbyname2_getaddrinfo_ipv4)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYNAME2_GETADDRINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_getaddrinfo_ipv6);
-ATF_TC_BODY(gethostbyname2_getaddrinfo_ipv6, tc)
+NETWORK_TC(gethostbyname2_getaddrinfo_ipv6)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2_GETADDRINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_getnameinfo_ipv4);
-ATF_TC_BODY(gethostbyaddr_getnameinfo_ipv4, tc)
+NETWORK_TC(gethostbyaddr_getnameinfo_ipv4)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYADDR_GETNAMEINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyaddr_getnameinfo_ipv6);
-ATF_TC_BODY(gethostbyaddr_getnameinfo_ipv6, tc)
+NETWORK_TC(gethostbyaddr_getnameinfo_ipv6)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR_GETNAMEINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv4);
-ATF_TC_BODY(gethostbyname2_ipv4, tc)
+NETWORK_TC(gethostbyname2_ipv4)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv4_with_snapshot);
-ATF_TC_BODY(gethostbyname2_ipv4_with_snapshot, tc)
+NETWORK_TC(gethostbyname2_ipv4_with_snapshot)
 {
 
 	RUN_HOST_TESTS(tc, "snapshot_htname4", AF_INET, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv6);
-ATF_TC_BODY(gethostbyname2_ipv6, tc)
+NETWORK_TC(gethostbyname2_ipv6)
 {
 
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv6_AI_V4MAPPED);
-ATF_TC_BODY(gethostbyname2_ipv6_AI_V4MAPPED, tc)
+NETWORK_TC(gethostbyname2_ipv6_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_HOST_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv6_with_snapshot);
-ATF_TC_BODY(gethostbyname2_ipv6_with_snapshot, tc)
+NETWORK_TC(gethostbyname2_ipv6_with_snapshot)
 {
 
 	RUN_HOST_TESTS(tc, "snapshot_htname6", AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(gethostbyname2_ipv6_with_snapshot_AI_V4MAPPED);
-ATF_TC_BODY(gethostbyname2_ipv6_with_snapshot_AI_V4MAPPED, tc)
+NETWORK_TC(gethostbyname2_ipv6_with_snapshot_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_HOST_TESTS(tc, "snapshot_htname6map", AF_INET6, TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv4);
-ATF_TC_BODY(getipnodebyaddr_ipv4, tc)
+NETWORK_TC(getipnodebyaddr_ipv4)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv4_with_snapshot);
-ATF_TC_BODY(getipnodebyaddr_ipv4_with_snapshot, tc)
+NETWORK_TC(getipnodebyaddr_ipv4_with_snapshot)
 {
 
 	RUN_IPNODE_TESTS(tc, "snapshot_ipnodeaddr4", AF_INET, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_getnameinfo_ipv4);
-ATF_TC_BODY(getipnodebyaddr_getnameinfo_ipv4, tc)
+NETWORK_TC(getipnodebyaddr_getnameinfo_ipv4)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYADDR_GETNAMEINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6);
-ATF_TC_BODY(getipnodebyaddr_ipv6, tc)
+NETWORK_TC(getipnodebyaddr_ipv6)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_AI_V4MAPPED);
-ATF_TC_BODY(getipnodebyaddr_ipv6_AI_V4MAPPED, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG);
-ATF_TC_BODY(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG_AI_ALL);
-ATF_TC_BODY(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG_AI_ALL, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_AI_V4MAPPED_CFG_AI_ALL)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ALL;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_with_snapshot);
-ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_with_snapshot)
 {
 
 	RUN_IPNODE_TESTS(tc, "snapshot_ipnodeaddr6", AF_INET6, TEST_GETHOSTBYADDR, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED);
-ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
@@ -1274,8 +1256,7 @@ ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED, tc)
 	    TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG);
-ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG;
@@ -1284,8 +1265,7 @@ ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG, tc)
 	    TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL);
-ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL, tc)
+NETWORK_TC(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ALL;
@@ -1294,37 +1274,32 @@ ATF_TC_BODY(getipnodebyaddr_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL, tc)
 	    TEST_GETHOSTBYADDR, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyaddr_getnameinfo_ipv6);
-ATF_TC_BODY(getipnodebyaddr_getnameinfo_ipv6, tc)
+NETWORK_TC(getipnodebyaddr_getnameinfo_ipv6)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYADDR_GETNAMEINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv4);
-ATF_TC_BODY(getipnodebyname_ipv4, tc)
+NETWORK_TC(getipnodebyname_ipv4)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv4_with_snapshot);
-ATF_TC_BODY(getipnodebyname_ipv4_with_snapshot, tc)
+NETWORK_TC(getipnodebyname_ipv4_with_snapshot)
 {
 
 	RUN_IPNODE_TESTS(tc, "snapshot_ipnodename4", AF_INET, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv4_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv4_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv4_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_ADDRCONFIG;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv4_with_snapshot_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv4_with_snapshot_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv4_with_snapshot_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_ADDRCONFIG;
@@ -1332,69 +1307,60 @@ ATF_TC_BODY(getipnodebyname_ipv4_with_snapshot_AI_ADDRCONFIG, tc)
 	    TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_getaddrinfo_ipv4);
-ATF_TC_BODY(getipnodebyname_getaddrinfo_ipv4, tc)
+NETWORK_TC(getipnodebyname_getaddrinfo_ipv4)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET, TEST_GETHOSTBYNAME2_GETADDRINFO, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6);
-ATF_TC_BODY(getipnodebyname_ipv6, tc)
+NETWORK_TC(getipnodebyname_ipv6)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot)
 {
 
 	RUN_IPNODE_TESTS(tc, "snapshot_ipnodename6", AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv6_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv6_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_ADDRCONFIG;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_AI_V4MAPPED);
-ATF_TC_BODY(getipnodebyname_ipv6_AI_V4MAPPED, tc)
+NETWORK_TC(getipnodebyname_ipv6_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_AI_V4MAPPED_CFG);
-ATF_TC_BODY(getipnodebyname_ipv6_AI_V4MAPPED_CFG, tc)
+NETWORK_TC(getipnodebyname_ipv6_AI_V4MAPPED_CFG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ADDRCONFIG;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ALL);
-ATF_TC_BODY(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ALL, tc)
+NETWORK_TC(getipnodebyname_ipv6_AI_V4MAPPED_CFG_AI_ALL)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ALL;
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED)
 {
 
 	ipnode_flags = AI_V4MAPPED;
@@ -1403,8 +1369,7 @@ ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED, tc)
 	    TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG;
@@ -1413,8 +1378,7 @@ ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG, tc)
 	    TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ADDRCONFIG;
@@ -1423,8 +1387,7 @@ ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ADDRCONFIG, tc
 	    TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL)
 {
 
 	ipnode_flags = AI_V4MAPPED_CFG | AI_ALL;
@@ -1433,8 +1396,7 @@ ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_V4MAPPED_CFG_AI_ALL, tc)
 	    TEST_GETHOSTBYNAME2, true);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_ipv6_with_snapshot_AI_ADDRCONFIG);
-ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_ADDRCONFIG, tc)
+NETWORK_TC(getipnodebyname_ipv6_with_snapshot_AI_ADDRCONFIG)
 {
 
 	ipnode_flags = AI_ADDRCONFIG;
@@ -1442,8 +1404,7 @@ ATF_TC_BODY(getipnodebyname_ipv6_with_snapshot_AI_ADDRCONFIG, tc)
 	    TEST_GETHOSTBYNAME2, false);
 }
 
-ATF_TC_WITHOUT_HEAD(getipnodebyname_getaddrinfo_ipv6);
-ATF_TC_BODY(getipnodebyname_getaddrinfo_ipv6, tc)
+NETWORK_TC(getipnodebyname_getaddrinfo_ipv6)
 {
 
 	RUN_IPNODE_TESTS(tc, NULL, AF_INET6, TEST_GETHOSTBYNAME2_GETADDRINFO, false);
