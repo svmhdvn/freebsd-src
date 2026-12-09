@@ -295,22 +295,22 @@ multiwan_body()
 
 	# These will always succeed, because we don't change interface to route
 	# correctly here.
-	result=$(echo "one" | jexec wan_one nc -N -w 3 192.0.2.2 7)
+	result=$(echo "one" | jexec wan_one nc -N 192.0.2.2 7)
 	if [ "${result}" != "one" ]; then
 		atf_fail "Redirect on one failed"
 	fi
-	result=$(echo "two" | jexec wan_two nc -N -w 3 198.51.100.2 7)
+	result=$(echo "two" | jexec wan_two nc -N 198.51.100.2 7)
 	if [ "${result}" != "two" ]; then
 		atf_fail "Redirect on two failed"
 	fi
 
-	result=$(echo "one" | jexec client nc -N -w 3 192.0.2.2 7)
+	result=$(echo "one" | jexec client nc -N 192.0.2.2 7)
 	if [ "${result}" != "one" ]; then
 		atf_fail "Redirect from client on one failed"
 	fi
 
 	# This should trigger the issue fixed in 829a69db855b48ff7e8242b95e193a0783c489d9
-	result=$(echo "two" | jexec client nc -N -w 3 198.51.100.2 7)
+	result=$(echo "two" | jexec client nc -N 198.51.100.2 7)
 	if [ "${result}" != "two" ]; then
 		atf_fail "Redirect from client on two failed"
 	fi
@@ -2059,7 +2059,7 @@ divert_to_body()
 	# The connection must succeed: route-to must be applied to the
 	# re-injected packet for it to reach the server.
 	echo "hello there" >$(pwd)/in
-	atf_check jexec client nc -N -w 3 10.4.4.2 8080 < $(pwd)/in
+	atf_check jexec client nc -N 10.4.4.2 8080 < $(pwd)/in
 
 	wait $divapp_pid
 	wait $server_pid

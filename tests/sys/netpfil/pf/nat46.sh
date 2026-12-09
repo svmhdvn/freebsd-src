@@ -107,10 +107,10 @@ tcp_body()
 {
 	nat46_setup_base
 
-	echo "foo" | jexec dst nc -l 1234 &
+	echo "foo" | jexec dst nc -N -l 1234 &
 	sleep 1
 
-	rcv=$(nc -w 3 198.51.100.2 1234)
+	rcv=$(echo bar | nc -N 198.51.100.2 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
@@ -137,7 +137,7 @@ udp_body()
 	echo "foo" | jexec dst nc -u -l 1234 &
 	sleep 1
 
-	rcv=$(echo bar | nc -w 3 -u 198.51.100.2 1234)
+	rcv=$(nc -u -d -N 198.51.100.2 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
@@ -168,7 +168,7 @@ sctp_body()
 	echo "foo" | jexec dst nc --sctp -N -l 1234 &
 	sleep 1
 
-	rcv=$(echo bar | nc --sctp -w 3 198.51.100.2 1234)
+	rcv=$(echo bar | nc --sctp -N 198.51.100.2 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"

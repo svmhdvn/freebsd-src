@@ -105,7 +105,7 @@ local_body()
 	atf_check -s exit:0 -o ignore ping -c 1 192.0.2.1
 
 	# Check that we can talk to the jail, after synproxying
-	reply=$(echo ping | nc -N -w 5 192.0.2.1 7)
+	reply=$(echo ping | nc -N 192.0.2.1 7)
 	if [ "${reply}" != "ping" ];
 	then
 		atf_fail "echo failed"
@@ -144,7 +144,7 @@ local_v6_body()
 	# Sanity check
 	atf_check -s exit:0 -o ignore ping6 -c 1 2001:db8:42::2
 
-	reply=$(echo ping | nc -N -w 5 2001:db8:42::2 7)
+	reply=$(echo ping | nc -N 2001:db8:42::2 7)
 	if [ "${reply}" != "ping" ];
 	then
 		atf_fail "echo failed"

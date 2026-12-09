@@ -226,7 +226,7 @@ srcport_common()
 	jexec ${j}d python3 $(atf_get_srcdir)/rdr-srcport.py &
         sleep 1
 
-	echo a | jexec ${j}a nc -w 3 -s 198.51.100.50 -p 1234 198.51.101.3 7777 > port1
+	echo a | jexec ${j}a nc -s 198.51.100.50 -p 1234 198.51.101.3 7777 > port1
 
 	jexec ${j}a nc -s 198.51.100.51 -p 1234 198.51.101.4 7777 > port2 &
 	jexec ${j}a nc -s 198.51.100.52 -p 1234 198.51.101.5 7777 > port3 &
@@ -323,7 +323,7 @@ natpass_body()
 	echo "foo" | jexec srv nc -u -l 80 &
 	sleep 1 # Give the above a moment to start
 
-	out=$(echo 1 | nc -u -w 1 192.0.2.1 80)
+	out=$(echo 1 | nc -u 192.0.2.1 80)
 	echo "out ${out}"
 	if [ "${out}" != "foo" ];
 	then

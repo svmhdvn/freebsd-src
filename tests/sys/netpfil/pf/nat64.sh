@@ -378,7 +378,7 @@ udp_in_body()
 	atf_check -s exit:0 -o ignore \
 	    ping6 -c 3 64:ff9b::192.0.2.2
 
-	rcv=$(echo bar | nc -w 3 -6 -u 64:ff9b::c000:202 1234)
+	rcv=$(echo bar | nc -6 -u 64:ff9b::c000:202 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
@@ -408,7 +408,7 @@ udp_out_body()
 	atf_check -s exit:0 -o ignore \
 	    ping6 -c 3 64:ff9b::192.0.2.2
 
-	rcv=$(echo bar | nc -w 3 -6 -u 64:ff9b::c000:202 1234)
+	rcv=$(echo bar | nc -6 -u 64:ff9b::c000:202 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
@@ -441,7 +441,7 @@ sctp_in_body()
 	atf_check -s exit:0 -o ignore \
 	    ping6 -c 3 64:ff9b::192.0.2.2
 
-	rcv=$(echo bar | nc --sctp -w 3 -6 64:ff9b::c000:202 1234)
+	rcv=$(echo bar | nc --sctp -6 64:ff9b::c000:202 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
@@ -474,7 +474,7 @@ sctp_out_body()
 	atf_check -s exit:0 -o ignore \
 	    ping6 -c 3 64:ff9b::192.0.2.2
 
-	rcv=$(echo bar | nc --sctp -w 3 -6 64:ff9b::c000:202 1234)
+	rcv=$(echo bar | nc --sctp -6 64:ff9b::c000:202 1234)
 	if [ "${rcv}" != "foo" ];
 	then
 		echo "rcv=${rcv}"
