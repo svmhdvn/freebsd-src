@@ -26,7 +26,9 @@
 #
 
 import threading
-import scapy.all as sp
+from scapy.sendrecv import sniff
+from scapy.layers.sessions import DefaultSession, IPSession
+from scapy.layers.inet6 import defragment6
 import sys
 
 class Sniffer(threading.Thread):
@@ -60,16 +62,16 @@ class Sniffer(threading.Thread):
 		# the good packets, as those have not been reassembled. We must
 		#  wait for sniffer to finish and check returned packets instead.
 		if self._defrag == 'IPv4':
-			self.packets = sp.sniff(session=sp.IPSession, iface=self._recvif,
+			self.packets = sniff(session=IPSession, iface=self._recvif,
 				timeout=self._timeout, started_callback=self._startedCb)
 			for p in self.packets:
 				self._checkPacket(p)
 		elif self._defrag == 'IPv6':
-			self.packets = sp.sniff(session=sp.DefaultSession, iface=self._recvif,
+			self.packets = sniff(session=DefaultSession, iface=self._recvif,
 				timeout=self._timeout, started_callback=self._startedCb)
-			for p in sp.defragment6(self.packets):
+			for p in defragment6(self.packets):
 				self._checkPacket(p)
 		else:
-			self.packets = sp.sniff(iface=self._recvif,
+			self.packets = sniff(iface=self._recvif,
 				stop_filter=self._checkPacket, timeout=self._timeout,
 				started_callback=self._startedCb)

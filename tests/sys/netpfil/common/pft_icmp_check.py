@@ -30,6 +30,10 @@ import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
 import random
+from scapy.layers.l2 import Ether
+from scapy.layers.inet import IP, IPerror, ICMP, ICMPerror
+from scapy.contrib import Raw
+from scapy.sendrecv import sendp
 import scapy.all as sp
 import socket
 import sys
@@ -38,30 +42,30 @@ from sniffer import Sniffer
 PAYLOAD_MAGIC = bytes.fromhex('42c0ffee')
 
 def ping(send_if, dst_ip, args):
-	ether = sp.Ether()
-	ip = sp.IP(dst=dst_ip, src=args.fromaddr[0])
-	icmp = sp.ICMP(type='echo-request')
-	raw = sp.raw(PAYLOAD_MAGIC * 250) # We want 1000 bytes payload, -ish
+	ether = Ether()
+	ip = IP(dst=dst_ip, src=args.fromaddr[0])
+	icmp = ICMP(type='echo-request')
+	raw = Raw(PAYLOAD_MAGIC * 250) # We want 1000 bytes payload, -ish
 
 	ip.flags = 2 # Don't fragment
 	icmp.seq = random.randint(0, 65535)
 	args.icmp_seq = icmp.seq
 
 	req = ether / ip / icmp / raw
-	sp.sendp(req, iface=send_if, verbose=False)
+	sendp(req, iface=send_if, verbose=False)
 
 def check_icmp_too_big(args, packet):
 	"""
 	Verify that this is an ICMP packet too big error, and that the IP addresses
 	in the payload packet match expectations.
 	"""
-	icmp = packet.getlayer(sp.ICMP)
+	icmp = packet.getlayer(ICMP)
 	if not icmp:
 		return False
 
 	if not icmp.type == 3:
 		return False
-	ip = packet.getlayer(sp.IPerror)
+	ip = packet.getlayer(IPerror)
 	if not ip:
 		return False
 
@@ -72,7 +76,7 @@ def check_icmp_too_big(args, packet):
 		print("Incorrect dst addr %s" % ip.dst)
 		return False
 
-	icmp2 = packet.getlayer(sp.ICMPerror)
+	icmp2 = packet.getlayer(ICMPerror)
 	if not icmp2:
 		print("IPerror doesn't contain ICMP")
 		return False

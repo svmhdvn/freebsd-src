@@ -29,7 +29,10 @@
 import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
-import scapy.all as sp
+from scapy.layers.inet import IP, ICMP
+from scapy.layers.l2 import Ether
+from scapy.sendrecv import sendp
+from scapy.compat import raw
 import socket
 import sys
 import time
@@ -43,7 +46,7 @@ def check_pfsync(args, packet):
     global got_pfsync
     global got_ping
 
-    ip = packet.getlayer(sp.IP)
+    ip = packet.getlayer(IP)
     if not ip:
         return False
 
@@ -62,7 +65,7 @@ def check_reply(args, packet):
     global got_pfsync
     global got_ping
 
-    if not packet.getlayer(sp.ICMP):
+    if not packet.getlayer(ICMP):
         return False
 
     # Only look at the first packet
@@ -76,13 +79,13 @@ def check_reply(args, packet):
 def ping(intf):
     global sent_ping
 
-    ether = sp.Ether()
-    ip = sp.IP(dst="203.0.113.2", src="198.51.100.2")
-    icmp = sp.ICMP(type='echo-request')
-    raw = sp.raw(bytes.fromhex('00010203'))
+    ether = Ether()
+    ip = IP(dst="203.0.113.2", src="198.51.100.2")
+    icmp = ICMP(type='echo-request')
+    raw = raw(bytes.fromhex('00010203'))
 
     req = ether / ip / icmp / raw
-    sp.sendp(req, iface=intf, verbose=False)
+    sendp(req, iface=intf, verbose=False)
     sent_ping = time.time()
 
 def main():

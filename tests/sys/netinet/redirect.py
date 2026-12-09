@@ -30,7 +30,10 @@
 import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
-import scapy.all as sc
+from scapy.layers.l2 import Ether
+from scapy.layers.inet import IP, ICMP, UDP
+from scapy.config import Conf
+from scapy.sendrecv import sendp
 import socket
 import sys
 import fcntl
@@ -57,22 +60,22 @@ def parse_args():
 
 
 def construct_icmp_redirect(smac, dmac, sip, dip, route_dst, route_gw):
-    e = sc.Ether(src=smac, dst=dmac)
-    l3 = sc.IP(src=sip, dst=dip)
-    icmp = sc.ICMP(type=5, code=1, gw=route_gw)
-    orig_ip = sc.IP(src=sip, dst=route_dst)
-    return e / l3 / icmp / orig_ip / sc.UDP()
+    e = Ether(src=smac, dst=dmac)
+    l3 = IP(src=sip, dst=dip)
+    icmp = ICMP(type=5, code=1, gw=route_gw)
+    orig_ip = IP(src=sip, dst=route_dst)
+    return e / l3 / icmp / orig_ip / UDP()
 
 
 def send_packet(pkt, iface, feedback=False):
     if feedback:
         # Make kernel receive the packet as well
         BIOCFEEDBACK = 0x8004427c
-        socket = sc.conf.L2socket(iface=args.iface)
+        socket = Conf.L2socket(iface=args.iface)
         fcntl.ioctl(socket.ins, BIOCFEEDBACK, struct.pack('I', 1))
-        sc.sendp(pkt, socket=socket, verbose=True)
+        sendp(pkt, socket=socket, verbose=True)
     else:
-        sc.sendp(pkt, iface=iface, verbose=False)
+        sendp(pkt, iface=iface, verbose=False)
 
 
 def main():

@@ -29,22 +29,25 @@
 import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
-import scapy.all as sp
+from scapy.layers.inet import IP, ICMP
+from scapy.layers.l2 import Ether
+from scapy.compat import raw
+from scapy.sendrecv import sendp
 import socket
 import sys
 
 PAYLOAD_MAGIC = bytes.fromhex('42c0ffee')
 
 def ping(send_if, dst_ip, length):
-	ether = sp.Ether()
-	ip = sp.IP(dst=dst_ip)
-	icmp = sp.ICMP(type='echo-request')
-	raw = sp.raw(PAYLOAD_MAGIC)
+	ether = Ether()
+	ip = IP(dst=dst_ip)
+	icmp = ICMP(type='echo-request')
+	raw = raw(PAYLOAD_MAGIC)
 
 	req = ether / ip / icmp / raw
 	req = req.build()[0:length]
 
-	sp.sendp(req, iface=send_if, verbose=False)
+	sendp(req, iface=send_if, verbose=False)
 
 def main():
 	parser = argparse.ArgumentParser("pft_ether.py",

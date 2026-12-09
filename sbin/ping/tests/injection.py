@@ -8,9 +8,7 @@ import sys
 
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
 
-from scapy.all import IP, ICMP, IPOption
-import scapy.layers.all
-from scapy.layers.inet import ICMPEcho_am
+from scapy.layers.inet import IP, ICMP, IPOption, ICMPEcho_am
 from scapy.layers.tuntap import TunTapInterface
 
 SRC_ADDR = "192.0.2.14"

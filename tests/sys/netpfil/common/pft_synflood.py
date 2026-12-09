@@ -28,19 +28,22 @@
 import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
-import scapy.all as sp
+from scapy.layers.inet import IP, TCP
+from scapy.layers.inet6 import IPv6
+from scapy.layers.l2 import Ether
+from scapy.config import Conf
 
 def syn_flood(args):
-	s = sp.conf.L2socket(iface=args.sendif[0])
+	s = Conf.L2socket(iface=args.sendif[0])
 
 	# Set a src mac, to avoid doing lookups which really slow us down.
-	ether = sp.Ether(src='01:02:03:04:05')
+	ether = Ether(src='01:02:03:04:05')
 	if args.ip6:
-		ip = sp.IPv6(dst=args.to[0])
+		ip = IPv6(dst=args.to[0])
 	else:
-		ip = sp.IP(dst=args.to[0])
+		ip = IP(dst=args.to[0])
 	for i in range(int(args.count[0])):
-		tcp = sp.TCP(flags='S', sport=1+i, dport=22, seq=500+i)
+		tcp = TCP(flags='S', sport=1+i, dport=22, seq=500+i)
 		pkt = ether / ip / tcp
 		s.send(pkt)
 

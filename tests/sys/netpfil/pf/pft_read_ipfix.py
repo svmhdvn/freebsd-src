@@ -30,15 +30,17 @@ import argparse
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
 import scapy.all as sp
+from scapy.layers.inet import UDP
+from scapy.layers.netflow import ipfix_defragment, NetflowHeader, NetflowHeaderV5, NetflowRecordV5, NetflowDataflowsetV9
 
 def parse_ipfix(p):
-	if not sp.NetflowDataflowsetV9 in p:
+	if not NetflowDataflowsetV9 in p:
 		# A template?
 		return
 
 	c = p
-	while sp.NetflowDataflowsetV9 in c:
-		datafl = c[sp.NetflowDataflowsetV9]
+	while NetflowDataflowsetV9 in c:
+		datafl = c[NetflowDataflowsetV9]
 		if datafl.templateID == 258:
 			# NAT
 			for r in datafl.records:
@@ -60,31 +62,31 @@ def parse_ipfix(p):
 		c = datafl.payload
 
 def receive(recvif, recvport):
-	pkts = sp.sniff(iface=recvif, timeout=65, filter="udp port 2055")
+	pkts = sniff(iface=recvif, timeout=65, filter="udp port 2055")
 
 	if len(pkts) == 0:
 		print("No data")
 		return
 
-	pkts = sp.ipfix_defragment(pkts)
+	pkts = ipfix_defragment(pkts)
 
 	for pkt in pkts:
-		udp = pkt.getlayer(sp.UDP)
+		udp = pkt.getlayer(UDP)
 		if not udp:
 			continue
 
 		if udp.dport != recvport:
 			continue
 
-		if not sp.NetflowHeader in pkt:
+		if not NetflowHeader in pkt:
 			continue
 
-		hdr = pkt.getlayer(sp.NetflowHeader)
+		hdr = pkt.getlayer(NetflowHeader)
 		if hdr.version == 5:
-			v5hdr = pkt.getlayer(sp.NetflowHeaderV5)
+			v5hdr = pkt.getlayer(NetflowHeaderV5)
 			out=""
 			for i in range(1, v5hdr.count + 1):
-				r = pkt.getlayer(sp.NetflowRecordV5, nb=i)
+				r = pkt.getlayer(NetflowRecordV5, nb=i)
 				print("v=%d,proto=%d,src=%s,dst=%s,srcport=%d,dstport=%d" %
 				    (hdr.version, r.prot, r.src, r.dst, r.srcport, r.dstport))
 		elif hdr.version == 10:

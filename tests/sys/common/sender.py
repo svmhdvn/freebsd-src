@@ -32,7 +32,10 @@ from functools import partial
 import socket
 import logging
 logging.getLogger("scapy").setLevel(logging.CRITICAL)
-import scapy.all as sc
+from scapy.layers.inet import IP, ICMP, IPOption_Stream_Id
+from scapy.layers.inet6 import IPv6, ICMPv6EchoRequest
+from scapy.layers.l2 import Ether
+from scapy.sendrecv import sendp, sniff
 import argparse
 import time
 
@@ -50,7 +53,7 @@ def parse_args():
 
 
 def send_packet(args, pkt):
-    sc.sendp(pkt, iface=args.iface, verbose=False)
+    sendp(pkt, iface=args.iface, verbose=False)
 
 
 def is_icmp6_echo_request(pkt):
@@ -70,14 +73,14 @@ def check_forwarded_ip_packet(orig_pkt, fwd_pkt):
     assert orig_pkt.dst == fwd_pkt.src
     assert len(orig_pkt) == len(fwd_pkt)
     # Check IP
-    fwd_ip = fwd_pkt[sc.IP]
-    orig_ip = orig_pkt[sc.IP]
+    fwd_ip = fwd_pkt[IP]
+    orig_ip = orig_pkt[IP]
     assert orig_ip.src == orig_ip.src
     assert orig_ip.dst == fwd_ip.dst
     assert orig_ip.ttl == fwd_ip.ttl + 1
     # Check ICMP
-    fwd_icmp = fwd_ip[sc.ICMP]
-    orig_icmp = orig_ip[sc.ICMP]
+    fwd_icmp = fwd_ip[ICMP]
+    orig_icmp = orig_ip[ICMP]
     assert bytes(orig_ip.payload) == bytes(fwd_ip.payload)
 
 
@@ -91,13 +94,13 @@ def fwd_ip_icmp_fast(args):
     def filter_f(x):
         return x.src == args.dmac and x.type == 0x0800
 
-    e = sc.Ether(src=args.smac, dst=args.dmac)
-    ip = sc.IP(src=args.sip, dst=args.dip)
-    icmp = sc.ICMP(type='echo-request')
+    e = Ether(src=args.smac, dst=args.dmac)
+    ip = IP(src=args.sip, dst=args.dip)
+    icmp = ICMP(type='echo-request')
     pkt = e / ip / icmp
 
     send_cb = partial(send_packet, args, pkt)
-    packets = sc.sniff(iface=args.iface, started_callback=send_cb,
+    packets = sniff(iface=args.iface, started_callback=send_cb,
                        stop_filter=filter_f, lfilter=filter_f, timeout=5)
     assert len(packets) > 0
     fwd_pkt = packets[-1]
@@ -124,16 +127,16 @@ def fwd_ip_icmp_slow(args):
     def filter_f(x):
         return x.src == args.dmac and x.type == 0x0800
 
-    e = sc.Ether(src=args.smac, dst=args.dmac)
+    e = Ether(src=args.smac, dst=args.dmac)
     # Add IP option to switch to 'normal' IP processing
-    stream_id = sc.IPOption_Stream_Id(security=0xFFFF)
-    ip = sc.IP(src=args.sip, dst=args.dip,
-               options=[sc.IPOption_Stream_Id(security=0xFFFF)])
-    icmp = sc.ICMP(type='echo-request')
+    stream_id = IPOption_Stream_Id(security=0xFFFF)
+    ip = IP(src=args.sip, dst=args.dip,
+               options=[IPOption_Stream_Id(security=0xFFFF)])
+    icmp = ICMP(type='echo-request')
     pkt = e / ip / icmp
 
     send_cb = partial(send_packet, args, pkt)
-    packets = sc.sniff(iface=args.iface, started_callback=send_cb,
+    packets = sniff(iface=args.iface, started_callback=send_cb,
                        stop_filter=filter_f, lfilter=filter_f, timeout=5)
     assert len(packets) > 0
     check_forwarded_ip_packet(pkt, packets[-1])
@@ -151,8 +154,8 @@ def check_forwarded_ip6_packet(orig_pkt, fwd_pkt):
     assert orig_pkt.dst == fwd_pkt.src
     assert len(orig_pkt) == len(fwd_pkt)
     # Check IP
-    fwd_ip = fwd_pkt[sc.IPv6]
-    orig_ip = orig_pkt[sc.IPv6]
+    fwd_ip = fwd_pkt[IPv6]
+    orig_ip = orig_pkt[IPv6]
     assert orig_ip.src == orig_ip.src
     assert orig_ip.dst == fwd_ip.dst
     assert orig_ip.hlim == fwd_ip.hlim + 1
@@ -170,13 +173,13 @@ def fwd_ip6_icmp(args):
     def filter_f(x):
         return x.src == args.dmac and is_icmp6_echo_request(x)
 
-    e = sc.Ether(src=args.smac, dst=args.dmac)
-    ip = sc.IPv6(src=args.sip, dst=args.dip)
-    icmp = sc.ICMPv6EchoRequest()
+    e = Ether(src=args.smac, dst=args.dmac)
+    ip = IPv6(src=args.sip, dst=args.dip)
+    icmp = ICMPv6EchoRequest()
     pkt = e / ip / icmp
 
     send_cb = partial(send_packet, args, pkt)
-    packets = sc.sniff(iface=args.iface, started_callback=send_cb,
+    packets = sniff(iface=args.iface, started_callback=send_cb,
                        stop_filter=filter_f, lfilter=filter_f, timeout=5)
     assert len(packets) > 0
     fwd_pkt = packets[-1]
